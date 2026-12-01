@@ -1,0 +1,14 @@
+# Chrome Extension
+
+Manifest V3 browser extension for detecting and enhancing OCS Space-format content.
+
+Migrated from [deniskropp/t611](https://github.com/deniskropp/t611).
+
+## Load unpacked
+
+1. Open `chrome://extensions`
+2. Enable Developer mode
+3. Load unpacked and select this directory (`extensions/chrome/`)
+4. Reload the extension after changes, then refresh AI chat tabs
+
+See the root README and ROADMAP for full status and feature list.
