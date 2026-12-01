@@ -1,2 +1,60 @@
 # t611-ocs-browser-extensions
-Canonical monorepo for OCS browser extensions: specification development, Chrome extension (t611), preview/testing app (t611-app), and future integrations. Combines deniskropp/t611 and deniskropp/t611-app.
+
+Canonical monorepo for the OCS Chrome Display ecosystem and related browser extensions.
+
+This repository combines and supersedes the initial substrates:
+- [deniskropp/t611](https://github.com/deniskropp/t611) — Manifest V3 Chrome extension (OCS Space-format detector & enhancer)
+- [deniskropp/t611-app](https://github.com/deniskropp/t611-app) — Preview / testing app scaffold
+
+## Purpose
+
+A single source of truth structured for:
+
+1. **Specification development** — OCS Space-format (U+2AFB / ××) protocols, extension contracts, TAS/PTAS alignment, and display engine interfaces.
+2. **Chrome extension** — Production Manifest V3 extension that detects and progressively enhances OCS-structured content in AI chat platforms (Grok, ChatGPT, Claude, Gemini).
+3. **Preview / testing app** — Local or hosted environment for rapid iteration, visual QA, and scenario testing of the extension and display logic.
+4. **Other integrations** — Placeholders and future adapters (additional browsers, VS Code, desktop overlays, export targets, etc.).
+
+## Repository Structure
+
+```
+├── specification/          # Living specs, schemas, and protocol notes
+├── extensions/
+│   └── chrome/             # Chrome Manifest V3 extension (migrated from t611)
+├── apps/
+│   └── preview/            # Preview/testing app (migrated from t611-app)
+├── integrations/           # Cross-platform and external integrations
+├── docs/                  # Additional design notes and decision records
+├── ROADMAP.md
+└── README.md
+```
+
+## Status
+
+- **v0.2.0** (from t611) — Phase 2 complete: full section parser, collapse/expand, site adapters, keyboard shortcuts, persistent settings.
+- Canonical monorepo established 2026-12-01.
+- Next: deepen theming, export, optional overlay re-render; migrate full source trees; stabilize preview app.
+
+## Quick Start (Chrome extension)
+
+Once the `extensions/chrome/` tree is populated:
+
+1. Clone this repo
+2. Open `chrome://extensions`
+3. Enable Developer mode
+4. Load unpacked → select `extensions/chrome/`
+5. Reload extension and refresh AI chat tabs after changes
+
+## Related Substrates
+
+- [t333](https://github.com/deniskropp/t333) — OCS Substrate / KickLang Space format (canon)
+- [t492](https://github.com/deniskropp/t492) — KickLang Meta-Playbook
+- Other OCS/Display engines: t480, t482, t484, t495
+
+## Contributing
+
+This is a living OCS participant. Updates follow the project roadmap and TAS methodology. See ROADMAP.md for phased deliverables.
+
+---
+
+*Part of the Orion Collective System / KickLang meta-infrastructure.*
