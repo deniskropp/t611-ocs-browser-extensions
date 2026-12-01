@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "OCS/Display",
+  "version": "0.2.0",
+  "description": "Reads OCS Space-format sections (U+2AFB) in AI chats: type-aware headers, collapse, and an outline.",
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "OCS/Display"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://grok.com/*",
+        "https://*.grok.com/*",
+        "https://grok.x.ai/*",
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "src/shared/defaults.js",
+        "src/content/parser.js",
+        "src/content/adapters.js",
+        "src/content/highlighter.js",
+        "src/content/content.js"
+      ],
+      "css": ["src/content/styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://grok.com/*",
+    "https://*.grok.com/*",
+    "https://grok.x.ai/*",
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*"
+  ]
+}
