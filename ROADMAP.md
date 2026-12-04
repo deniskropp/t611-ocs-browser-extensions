@@ -7,7 +7,7 @@
 
 ## 1. Purpose
 
-A Manifest V3 browser extension (and supporting monorepo) that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `××`, U+2AFB), and progressively enables richer visual rendering, navigation, and interaction with OCS-structured content.
+A Manifest V3 browser extension (and supporting monorepo) that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `⫻`, U+2AFB), and progressively enables richer visual rendering, navigation, and interaction with OCS-structured content.
 
 Primary value: make long, multi-section OCS responses (and any similarly structured AI output) easier to scan, navigate, and work with inside existing chat UIs.
 
@@ -26,7 +26,7 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 
 ### MVP (Phase 1) — done in v0.1.4.1 (t611)
 - Detect chat message containers on supported sites
-- Parse message text for lines starting with `××` (section headers)
+- Parse message text for lines starting with `⫻` (U+2AFB) (section headers)
 - Visually highlight section headers (type-aware CSS classes)
 - Floating outline panel with click-to-jump (type-coloured)
 - Basic on/off toggle via extension popup + chrome.storage
@@ -105,7 +105,7 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 3. Deeper theming aligned with the OCS visual language.
 4. Export a structured message, and copy one section with its marker intact.
 5. Optional overlay that re-renders the message when in-place collapse fights the host DOM.
-6. Populate `specification/` with current Space-format contracts and extension protocol notes.
+6. Ratify or reject the proposals in `specification/08-proposals.md` (spec 0.3.0-draft is populated; run `node specification/tools/run-vectors.mjs`).
 
 ---
 
