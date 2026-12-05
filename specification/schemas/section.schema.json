@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/deniskropp/t611-ocs-browser-extensions/specification/schemas/section.schema.json",
+  "title": "Section",
+  "description": "One OCS Space-format section (spec 02 §2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "scope", "value", "header", "body", "lineStart", "lineEnd", "known"],
+  "properties": {
+    "type": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "description": "Lower-cased type (G-9)." },
+    "scope": { "type": "string", "pattern": "^(|[A-Za-z][A-Za-z0-9_.-]*)$" },
+    "value": { "type": "string", "description": "Trimmed; may be empty (G-10)." },
+    "header": { "type": "string", "pattern": "^\u2AFB", "description": "Header line after G-6/G-22." },
+    "body": { "type": "string" },
+    "lineStart": { "type": "integer", "minimum": 1 },
+    "lineEnd": { "type": "integer", "minimum": 1 },
+    "known": { "type": "boolean" }
+  }
+}

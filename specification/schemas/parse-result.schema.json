@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/deniskropp/t611-ocs-browser-extensions/specification/schemas/parse-result.schema.json",
+  "title": "ParseResult",
+  "description": "Result of parseOcsMessage (spec 02).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["preamble", "sections", "legacyIgnored", "legacyNormalized", "malformed", "canon"],
+  "properties": {
+    "preamble": { "type": "string" },
+    "sections": { "type": "array", "items": { "$ref": "section.schema.json" } },
+    "legacyIgnored": { "type": "integer", "minimum": 0 },
+    "legacyNormalized": { "type": "integer", "minimum": 0 },
+    "malformed": { "type": "integer", "minimum": 0 },
+    "canon": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" }
+  }
+}

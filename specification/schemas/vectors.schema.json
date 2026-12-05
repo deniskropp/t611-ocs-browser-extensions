@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/deniskropp/t611-ocs-browser-extensions/specification/schemas/vectors.schema.json",
+  "title": "ParserVectors",
+  "type": "object",
+  "required": ["canon", "spec", "vectors"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "canon": { "type": "string" },
+    "spec": { "type": "string" },
+    "vectors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "input", "options", "expected"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "description": { "type": "string" },
+          "input": { "type": "string" },
+          "options": { "type": "object", "properties": { "normalizeLegacy": { "type": "boolean" } }, "additionalProperties": false },
+          "expected": { "$ref": "parse-result.schema.json" }
+        }
+      }
+    }
+  }
+}

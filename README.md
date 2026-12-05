@@ -10,7 +10,7 @@ This repository combines and supersedes the initial substrates:
 
 A single source of truth structured for:
 
-1. **Specification development** — OCS Space-format (U+2AFB / ××) protocols, extension contracts, TAS/PTAS alignment, and display engine interfaces.
+1. **Specification development** — OCS Space-format (`⫻`, U+2AFB) protocols, extension contracts, TAS/PTAS alignment, and display engine interfaces.
 2. **Chrome extension** — Production Manifest V3 extension that detects and progressively enhances OCS-structured content in AI chat platforms (Grok, ChatGPT, Claude, Gemini).
 3. **Preview / testing app** — Local or hosted environment for rapid iteration, visual QA, and scenario testing of the extension and display logic.
 4. **Other integrations** — Placeholders and future adapters (additional browsers, VS Code, desktop overlays, export targets, etc.).

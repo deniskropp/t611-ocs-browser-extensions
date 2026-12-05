@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/deniskropp/t611-ocs-browser-extensions/specification/schemas/settings.schema.json",
+  "title": "DisplaySettings",
+  "description": "User settings (spec 05). Readers fall back to defaults on wrong types (S-3).",
+  "type": "object",
+  "properties": {
+    "enabled": { "type": "boolean", "default": true },
+    "outlineOpen": { "type": "boolean", "default": true },
+    "collapseByDefault": { "type": "boolean", "default": false },
+    "normalizeLegacy": { "type": "boolean", "default": false },
+    "showUnknown": { "type": "boolean", "default": false },
+    "sites": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "type": "boolean" },
+      "default": { "grok": true, "chatgpt": true, "claude": true, "gemini": true }
+    }
+  }
+}

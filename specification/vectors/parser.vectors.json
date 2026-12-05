@@ -1,0 +1,534 @@
+{
+  "$schema": "../schemas/vectors.schema.json",
+  "canon": "2.4.0-draft",
+  "spec": "0.3.0-draft",
+  "vectors": [
+    {
+      "id": "basic-sections",
+      "description": "Preamble, two sections, type/scope/value split.",
+      "input": "intro line\n\n⫻cmd/exec:Aurora\nrun the plan\n⫻kicklang:header\ndone",
+      "options": {},
+      "expected": {
+        "preamble": "intro line",
+        "sections": [
+          {
+            "type": "cmd",
+            "scope": "exec",
+            "value": "Aurora",
+            "header": "⫻cmd/exec:Aurora",
+            "body": "run the plan",
+            "lineStart": 3,
+            "lineEnd": 4,
+            "known": true
+          },
+          {
+            "type": "kicklang",
+            "scope": "",
+            "value": "header",
+            "header": "⫻kicklang:header",
+            "body": "done",
+            "lineStart": 5,
+            "lineEnd": 6,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "no-marker",
+      "description": "Plain prose yields zero sections and the whole text as preamble.",
+      "input": "just prose\nsecond line",
+      "options": {},
+      "expected": {
+        "preamble": "just prose\nsecond line",
+        "sections": [],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "header-forms",
+      "description": "All four header forms.",
+      "input": "⫻flow\n⫻flow/swarm\n⫻flow:value only\n⫻flow/swarm:both",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "flow",
+            "scope": "",
+            "value": "",
+            "header": "⫻flow",
+            "body": "",
+            "lineStart": 1,
+            "lineEnd": 1,
+            "known": true
+          },
+          {
+            "type": "flow",
+            "scope": "swarm",
+            "value": "",
+            "header": "⫻flow/swarm",
+            "body": "",
+            "lineStart": 2,
+            "lineEnd": 2,
+            "known": true
+          },
+          {
+            "type": "flow",
+            "scope": "",
+            "value": "value only",
+            "header": "⫻flow:value only",
+            "body": "",
+            "lineStart": 3,
+            "lineEnd": 3,
+            "known": true
+          },
+          {
+            "type": "flow",
+            "scope": "swarm",
+            "value": "both",
+            "header": "⫻flow/swarm:both",
+            "body": "",
+            "lineStart": 4,
+            "lineEnd": 4,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "case-folding",
+      "description": "Type is lower-cased; scope and value keep case.",
+      "input": "⫻DATA/Obj:MixedCase",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "Obj",
+            "value": "MixedCase",
+            "header": "⫻DATA/Obj:MixedCase",
+            "body": "",
+            "lineStart": 1,
+            "lineEnd": 1,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "extension-namespace",
+      "description": "x-t<digits> is known; x-t without digits and unregistered types are unknown.",
+      "input": "⫻x-t484/display:panel\n⫻x-t611/theme:dark\n⫻x-t/none\n⫻banana/split:nope",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "x-t484",
+            "scope": "display",
+            "value": "panel",
+            "header": "⫻x-t484/display:panel",
+            "body": "",
+            "lineStart": 1,
+            "lineEnd": 1,
+            "known": true
+          },
+          {
+            "type": "x-t611",
+            "scope": "theme",
+            "value": "dark",
+            "header": "⫻x-t611/theme:dark",
+            "body": "",
+            "lineStart": 2,
+            "lineEnd": 2,
+            "known": true
+          },
+          {
+            "type": "x-t",
+            "scope": "none",
+            "value": "",
+            "header": "⫻x-t/none",
+            "body": "",
+            "lineStart": 3,
+            "lineEnd": 3,
+            "known": false
+          },
+          {
+            "type": "banana",
+            "scope": "split",
+            "value": "nope",
+            "header": "⫻banana/split:nope",
+            "body": "",
+            "lineStart": 4,
+            "lineEnd": 4,
+            "known": false
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "value-whitespace",
+      "description": "Whitespace after ':' and trailing whitespace are trimmed; inner markers in the value are literal.",
+      "input": "⫻data/obj:   spaced value \t\n⫻data:a ⫻b",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "obj",
+            "value": "spaced value",
+            "header": "⫻data/obj:   spaced value",
+            "body": "",
+            "lineStart": 1,
+            "lineEnd": 1,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "",
+            "value": "a ⫻b",
+            "header": "⫻data:a ⫻b",
+            "body": "",
+            "lineStart": 2,
+            "lineEnd": 2,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "empty-value",
+      "description": "Colon with nothing after it gives an empty value.",
+      "input": "⫻cmd/mode:",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "cmd",
+            "scope": "mode",
+            "value": "",
+            "header": "⫻cmd/mode:",
+            "body": "",
+            "lineStart": 1,
+            "lineEnd": 1,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "malformed-headers",
+      "description": "Marker-led lines that fail the grammar count as malformed and stay as text.",
+      "input": "⫻ space after marker\n⫻/noscope\n⫻9digit\n⫻data/\n⫻data/9x\n⫻\n⫻data/ok\nbody",
+      "options": {},
+      "expected": {
+        "preamble": "⫻ space after marker\n⫻/noscope\n⫻9digit\n⫻data/\n⫻data/9x\n⫻",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "ok",
+            "value": "",
+            "header": "⫻data/ok",
+            "body": "body",
+            "lineStart": 7,
+            "lineEnd": 8,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 6,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "not-at-line-start",
+      "description": "Indented or mid-line markers are prose and are not counted as malformed.",
+      "input": "  ⫻data/obj:indented\ntext ⫻cmd:inline\n⫻data/spec:yes",
+      "options": {},
+      "expected": {
+        "preamble": "  ⫻data/obj:indented\ntext ⫻cmd:inline",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "spec",
+            "value": "yes",
+            "header": "⫻data/spec:yes",
+            "body": "",
+            "lineStart": 3,
+            "lineEnd": 3,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "legacy-strict",
+      "description": "Legacy sigils are ignored and counted by default.",
+      "input": "5 × 3 is prose\n×display/header:legacy\nnote\n⨻cmd/mode:also\n⫻data/obj:kept\nok",
+      "options": {},
+      "expected": {
+        "preamble": "5 × 3 is prose\n×display/header:legacy\nnote\n⨻cmd/mode:also",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "obj",
+            "value": "kept",
+            "header": "⫻data/obj:kept",
+            "body": "ok",
+            "lineStart": 5,
+            "lineEnd": 6,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 2,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "legacy-normalized",
+      "description": "With normalizeLegacy the same text opens sections, header rewritten to U+2AFB.",
+      "input": "5 × 3 is prose\n×display/header:legacy\nnote\n⨻cmd/mode:also\n⫻data/obj:kept\nok",
+      "options": {
+        "normalizeLegacy": true
+      },
+      "expected": {
+        "preamble": "5 × 3 is prose",
+        "sections": [
+          {
+            "type": "display",
+            "scope": "header",
+            "value": "legacy",
+            "header": "⫻display/header:legacy",
+            "body": "note",
+            "lineStart": 2,
+            "lineEnd": 3,
+            "known": true
+          },
+          {
+            "type": "cmd",
+            "scope": "mode",
+            "value": "also",
+            "header": "⫻cmd/mode:also",
+            "body": "",
+            "lineStart": 4,
+            "lineEnd": 4,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "obj",
+            "value": "kept",
+            "header": "⫻data/obj:kept",
+            "body": "ok",
+            "lineStart": 5,
+            "lineEnd": 6,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 2,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "legacy-space",
+      "description": "A legacy sigil followed by a space is never a candidate, even when normalising.",
+      "input": "× not a header\n⫻data:x",
+      "options": {
+        "normalizeLegacy": true
+      },
+      "expected": {
+        "preamble": "× not a header",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "",
+            "value": "x",
+            "header": "⫻data:x",
+            "body": "",
+            "lineStart": 2,
+            "lineEnd": 2,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "line-endings-bom",
+      "description": "BOM is stripped; CRLF and CR become LF.",
+      "input": "﻿⫻data:a\r\nbody a\r⫻data:b\nbody b",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "",
+            "value": "a",
+            "header": "⫻data:a",
+            "body": "body a",
+            "lineStart": 1,
+            "lineEnd": 2,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "",
+            "value": "b",
+            "header": "⫻data:b",
+            "body": "body b",
+            "lineStart": 3,
+            "lineEnd": 4,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "empty-bodies",
+      "description": "Consecutive headers give empty bodies; lineEnd never precedes lineStart.",
+      "input": "⫻flow\n⫻end/flow:stop",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "flow",
+            "scope": "",
+            "value": "",
+            "header": "⫻flow",
+            "body": "",
+            "lineStart": 1,
+            "lineEnd": 1,
+            "known": true
+          },
+          {
+            "type": "end",
+            "scope": "flow",
+            "value": "stop",
+            "header": "⫻end/flow:stop",
+            "body": "",
+            "lineStart": 2,
+            "lineEnd": 2,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "trailing-blank-lines",
+      "description": "Trailing blank lines are trimmed from body but still covered by lineEnd; leading blanks are kept.",
+      "input": "⫻data:a\n\nfirst\n\n",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "",
+            "value": "a",
+            "header": "⫻data:a",
+            "body": "\nfirst",
+            "lineStart": 1,
+            "lineEnd": 5,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "empty-input",
+      "description": "Empty input.",
+      "input": "",
+      "options": {},
+      "expected": {
+        "preamble": "",
+        "sections": [],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "fence-unaware",
+      "description": "Parser is fence-unaware (see P-1): a marker line inside a code fence opens a section.",
+      "input": "```\n⫻data:in-fence\n```",
+      "options": {},
+      "expected": {
+        "preamble": "```",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "",
+            "value": "in-fence",
+            "header": "⫻data:in-fence",
+            "body": "```",
+            "lineStart": 2,
+            "lineEnd": 3,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    }
+  ]
+}
