@@ -2,8 +2,8 @@
 
 **Project:** t611-ocs-browser-extensions  
 **Version:** 0.2.0 (canonical monorepo)  
-**Date:** 2026-12-01  
-**Status:** Phase 2 landed in the Chrome extension; monorepo structure established
+**Date:** 2026-12-05  
+**Status:** Phase 2 source is in `extensions/chrome/`. Preview workbench is in `apps/preview/`.
 
 ## 1. Purpose
 
@@ -49,7 +49,7 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 - Copy section or full message with preserved structure
 - Optional “OCS mode” overlay that re-renders the message in a cleaner Space layout
 - Per-site custom CSS injection points
-- Full source migration into monorepo + preview app wiring
+- Preview workbench in `apps/preview/`. Chrome source lives in `extensions/chrome/`.
 
 ### Future / Beyond
 - AI-assisted section summarization or extraction
@@ -71,7 +71,7 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 - **Content scripts** — shared parser, site adapters, highlighter + collapse + outline
 - **Popup** — settings
 - **Background service worker** — default seeding
-- **Preview app** — isolated environment for visual and functional testing
+- **Preview app** — Vite workbench in `apps/preview/` for fixtures, adapters, and the reader
 
 ## 5. Phased Roadmap
 
@@ -79,7 +79,7 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 |-------|--------------------------------|-------------------------------------------|------------|
 | 1     | MVP Highlighter + Outline      | Manifest scaffold, parser, type-aware highlighting, outline panel | Done (v0.1.4.1) |
 | 2     | Parser + Navigation polish     | Collapse/expand, site adapters, settings persistence | Done (v0.2.0) |
-| 3     | Polish, monorepo & Multi-site  | Theming depth, export, overlay, full migration, preview app | Next |
+| 3     | Polish, monorepo & Multi-site  | Theming depth, export, overlay. Preview workbench is in `apps/preview/`. Chrome source is in the tree. | Next |
 | 4     | Advanced Features & Integrations | Extensibility, other platforms, OCS tooling hooks | Later |
 
 ## 6. Non-Functional Requirements
@@ -100,12 +100,12 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 
 ## 8. Next Immediate Actions
 
-1. Migrate full t611 source tree into `extensions/chrome/`.
-2. Scaffold and wire the preview/testing app under `apps/preview/`.
-3. Deeper theming aligned with the OCS visual language.
-4. Export a structured message, and copy one section with its marker intact.
-5. Optional overlay that re-renders the message when in-place collapse fights the host DOM.
-6. Ratify or reject the proposals in `specification/08-proposals.md` (spec 0.3.0-draft is populated; run `node specification/tools/run-vectors.mjs`).
+1. Deeper theming aligned with the OCS visual language.
+2. Export a structured message, and copy one section with its marker intact.
+3. Optional overlay that re-renders the message when in-place collapse fights the host DOM.
+4. Ratify or reject the proposals in `specification/08-proposals.md` (spec 0.3.0-draft is populated; run `node specification/tools/run-vectors.mjs`).
+
+Chrome source migration landed 2026-12-05 from `deniskropp/t611` at `8434c41`. `parser.js` was already that file and was left in place. The preview workbench landed the same day from t611-app `d59fdf9`.
 
 ---
 

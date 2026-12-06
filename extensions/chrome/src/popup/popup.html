@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OCS/Display</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>OCS/Display</h1>
+    <span>0.2.0</span>
+  </header>
+  <label class="row"><input type="checkbox" id="enabled"> Highlight sections</label>
+  <label class="row"><input type="checkbox" id="outlineOpen"> Outline open</label>
+  <label class="row"><input type="checkbox" id="collapseByDefault"> Fold by default</label>
+  <label class="row"><input type="checkbox" id="normalizeLegacy"> Normalise × and ⨻</label>
+  <label class="row"><input type="checkbox" id="showUnknown"> Unknown types in outline</label>
+  <p class="sites">Sites</p>
+  <label class="row"><input type="checkbox" data-site="grok"> Grok</label>
+  <label class="row"><input type="checkbox" data-site="chatgpt"> ChatGPT</label>
+  <label class="row"><input type="checkbox" data-site="claude"> Claude</label>
+  <label class="row"><input type="checkbox" data-site="gemini"> Gemini</label>
+  <p class="hint">Alt+J / Alt+K move · Alt+[ fold · Alt+] open · Alt+O outline. Refresh the chat after a parse change.</p>
+  <script src="../shared/defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+body {
+  width: 260px;
+  margin: 0;
+  padding: 12px;
+  font-family: system-ui, sans-serif;
+  background: #0e1116;
+  color: #e6edf3;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+h1 {
+  font-size: 14px;
+  margin: 0;
+}
+header span,
+.hint,
+.sites {
+  color: #8b949e;
+  font-size: 11px;
+}
+.sites {
+  margin: 10px 0 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+  font-size: 13px;
+}
+.hint {
+  margin: 10px 0 0;
+  line-height: 1.4;
+}
+input {
+  accent-color: #e3b341;
+}

@@ -1,14 +1,22 @@
 # Preview / Testing App
 
-Isolated environment for rapid visual and functional testing of the OCS display logic and Chrome extension.
+Local workbench for the OCS Display reader. It renders Space-format fixtures, site-adapter probes, collapse, outline, and the same settings the extension stores.
 
-Migrated from [deniskropp/t611-app](https://github.com/deniskropp/t611-app).
+Product paths come from [deniskropp/t611-app](https://github.com/deniskropp/t611-app) at `d59fdf9`:
 
-## Purpose
+- `src/lib/ocs/` — canon, parser, adapters, fixtures, settings, and node tests
+- `src/components/ocs-workbench.tsx`
+- `src/styles.css` and `public/fonts/sigil.ttf`
 
-- Reproduce chat-message scenarios with controlled OCS Space-format content
-- Iterate on highlighting, outline, collapse, and theming without live platform constraints
-- QA site-adapter behaviour
-- Support future visual regression or screenshot testing
+Auth, multiplayer, Vercel output, and `.grok` scaffolds were not imported. The parser parity test reads `extensions/chrome/src/content/parser.js` in this monorepo.
 
-Scaffolding and Grok-generated assets from t611-app will be integrated here.
+## Run
+
+```bash
+cd apps/preview
+npm install
+npm test
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. `npm run typecheck` and `npm run build` cover the Vite shell.

@@ -1,0 +1,107 @@
+/**
+ * Site adapters. Innermost matching container wins.
+ * Grok and ChatGPT are the primary targets; Claude and Gemini use the same table.
+ */
+(function (root) {
+  var ADAPTERS = [
+    {
+      id: "grok",
+      label: "Grok",
+      hosts: ["grok.com", "grok.x.ai"],
+      selectors: [
+        '[data-testid="message"]',
+        '[data-message-author-role="assistant"]',
+        "article"
+      ]
+    },
+    {
+      id: "chatgpt",
+      label: "ChatGPT",
+      hosts: ["chatgpt.com"],
+      selectors: [
+        '[data-message-author-role="assistant"]',
+        '[data-testid^="conversation-turn"]',
+        "article"
+      ]
+    },
+    {
+      id: "claude",
+      label: "Claude",
+      hosts: ["claude.ai"],
+      selectors: [
+        '[data-testid="assistant-message"]',
+        ".font-claude-response",
+        "div.standard-markdown",
+        "article"
+      ]
+    },
+    {
+      id: "gemini",
+      label: "Gemini",
+      hosts: ["gemini.google.com"],
+      selectors: [
+        "message-content",
+        ".model-response-text",
+        '[data-message-author-role="model"]',
+        "article"
+      ]
+    }
+  ];
+
+  function siteIdFromHost(hostname) {
+    var host = String(hostname || "").toLowerCase().replace(/\.$/, "");
+    for (var i = 0; i < ADAPTERS.length; i++) {
+      var adapter = ADAPTERS[i];
+      for (var j = 0; j < adapter.hosts.length; j++) {
+        var item = adapter.hosts[j];
+        if (host === item || host.endsWith("." + item)) return adapter.id;
+      }
+    }
+    return null;
+  }
+
+  function adapterById(id) {
+    for (var i = 0; i < ADAPTERS.length; i++) {
+      if (ADAPTERS[i].id === id) return ADAPTERS[i];
+    }
+    return null;
+  }
+
+  function findMessageRoots(doc, adapter, marker) {
+    var mark = marker || (root.ocsParser && root.ocsParser.MARKER) || "\u2AFB";
+    var selectorByElement = new Map();
+    adapter.selectors.forEach(function (selector) {
+      var nodes;
+      try {
+        nodes = doc.querySelectorAll(selector);
+      } catch (err) {
+        return;
+      }
+      Array.prototype.forEach.call(nodes, function (el) {
+        if (selectorByElement.has(el)) return;
+        if (!el.textContent || el.textContent.indexOf(mark) === -1) return;
+        if (el.closest && el.closest("#ocs-outline-panel, #ocs-outline-reopen")) return;
+        if (el.closest && el.closest("textarea, input, select, form")) return;
+        var editable = el.closest && el.closest("[contenteditable='true']");
+        if (editable && editable !== el) return;
+        selectorByElement.set(el, selector);
+      });
+    });
+    var all = Array.from(selectorByElement.keys());
+    var inner = all.filter(function (el) {
+      return !all.some(function (other) {
+        return other !== el && el.contains(other);
+      });
+    });
+    return inner.map(function (el) {
+      return { el: el, selector: selectorByElement.get(el) };
+    });
+  }
+
+  root.ocsAdapters = {
+    ADAPTERS: ADAPTERS,
+    siteIdFromHost: siteIdFromHost,
+    adapterById: adapterById,
+    findMessageRoots: findMessageRoots
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);

@@ -33,11 +33,10 @@ A single source of truth structured for:
 
 - **v0.2.0** (from t611) — Phase 2 complete: full section parser, collapse/expand, site adapters, keyboard shortcuts, persistent settings.
 - Canonical monorepo established 2026-12-01.
-- Next: deepen theming, export, optional overlay re-render; migrate full source trees; stabilize preview app.
+- Chrome extension source from t611 v0.2.0 is in `extensions/chrome/` (migrated 2026-12-05). `parser.js` matches `deniskropp/t611` at `8434c41`.
+- Preview workbench is in `apps/preview/` (product paths from t611-app `d59fdf9`; auth, multiplayer, and Vercel stayed behind). Next: theming, export, and the optional overlay re-render.
 
 ## Quick Start (Chrome extension)
-
-Once the `extensions/chrome/` tree is populated:
 
 1. Clone this repo
 2. Open `chrome://extensions`
