@@ -1,5 +1,5 @@
 body {
-  width: 260px;
+  width: 300px;
   margin: 0;
   padding: 12px;
   font-family: system-ui, sans-serif;
@@ -34,10 +34,33 @@ header span,
   min-height: 28px;
   font-size: 13px;
 }
+.stack {
+  display: grid;
+  gap: 6px;
+}
 .hint {
   margin: 10px 0 0;
   line-height: 1.4;
 }
-input {
+input,
+select,
+textarea {
   accent-color: #e3b341;
+}
+select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #161b22;
+  color: #e6edf3;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+textarea {
+  resize: vertical;
+  min-height: 72px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }

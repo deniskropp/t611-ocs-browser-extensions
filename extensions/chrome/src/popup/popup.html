@@ -8,19 +8,39 @@
 <body>
   <header>
     <h1>OCS/Display</h1>
-    <span>0.2.0</span>
+    <span>0.3.0</span>
   </header>
   <label class="row"><input type="checkbox" id="enabled"> Highlight sections</label>
   <label class="row"><input type="checkbox" id="outlineOpen"> Outline open</label>
   <label class="row"><input type="checkbox" id="collapseByDefault"> Fold by default</label>
   <label class="row"><input type="checkbox" id="normalizeLegacy"> Normalise × and ⨻</label>
   <label class="row"><input type="checkbox" id="showUnknown"> Unknown types in outline</label>
+  <label class="row"><input type="checkbox" id="overlayEnabled"> OCS mode overlay</label>
+  <p class="sites">Theme</p>
+  <label class="stack">
+    <select id="theme">
+      <option value="ocs">OCS</option>
+      <option value="mono">Mono</option>
+      <option value="high-contrast">High contrast</option>
+      <option value="host">Host</option>
+    </select>
+  </label>
   <p class="sites">Sites</p>
   <label class="row"><input type="checkbox" data-site="grok"> Grok</label>
   <label class="row"><input type="checkbox" data-site="chatgpt"> ChatGPT</label>
   <label class="row"><input type="checkbox" data-site="claude"> Claude</label>
   <label class="row"><input type="checkbox" data-site="gemini"> Gemini</label>
-  <p class="hint">Alt+J / Alt+K move · Alt+[ fold · Alt+] open · Alt+O outline. Refresh the chat after a parse change.</p>
+  <p class="sites">Site CSS</p>
+  <label class="stack">
+    <select id="cssSite">
+      <option value="grok">Grok</option>
+      <option value="chatgpt">ChatGPT</option>
+      <option value="claude">Claude</option>
+      <option value="gemini">Gemini</option>
+    </select>
+    <textarea id="siteCss" rows="5" spellcheck="false" placeholder="Optional CSS for the selected site only"></textarea>
+  </label>
+  <p class="hint">Alt+J / Alt+K move · Alt+[ fold · Alt+] open · Alt+O outline · Alt+M OCS mode. Refresh the chat after a parse change.</p>
   <script src="../shared/defaults.js"></script>
   <script src="popup.js"></script>
 </body>

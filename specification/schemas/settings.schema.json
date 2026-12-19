@@ -10,6 +10,14 @@
     "collapseByDefault": { "type": "boolean", "default": false },
     "normalizeLegacy": { "type": "boolean", "default": false },
     "showUnknown": { "type": "boolean", "default": false },
+    "theme": { "type": "string", "enum": ["ocs", "mono", "high-contrast", "host"], "default": "ocs" },
+    "overlayEnabled": { "type": "boolean", "default": false },
+    "siteCss": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "type": "string" },
+      "default": { "grok": "", "chatgpt": "", "claude": "", "gemini": "" }
+    },
     "sites": {
       "type": "object",
       "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },

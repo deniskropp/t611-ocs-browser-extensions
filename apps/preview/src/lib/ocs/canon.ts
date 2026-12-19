@@ -32,8 +32,13 @@ export const KNOWN_TYPES: ReadonlySet<string> = new Set([
 /** `×` (U+00D7) and `⨻` (U+2A3B) are not markers (SPEC §2, tools/lint.py). */
 export const LEGACY_HEADER_RE = /^[\u00D7\u2A3B](?=[A-Za-z])/;
 
-/** `⫻type`, `⫻type/scope`, `⫻type:value`, `⫻type/scope:value`. No leading space. */
-export const HEADER_RE = /^\u2AFB([A-Za-z][\w-]*)(?:\/([A-Za-z][\w.-]*))?(?::\s*(.*))?$/;
+/**
+ * `⫻type`, `⫻type/scope`, `⫻type:value`, `⫻type/scope:value`,
+ * and multi-level scopes `⫻type/scope/sub:value` (Phase 3 / P-3).
+ * No leading space. Each scope segment starts with a letter.
+ */
+export const HEADER_RE =
+  /^\u2AFB([A-Za-z][\w-]*)(?:\/([A-Za-z][\w.-]*(?:\/[A-Za-z][\w.-]*)*))?(?::\s*(.*))?$/;
 
 export function isKnownType(type: string): boolean {
   const t = type.toLowerCase();

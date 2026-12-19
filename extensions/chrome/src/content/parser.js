@@ -2,6 +2,9 @@
  * OCS Space-format parser.
  * Canon 2.4.0-draft · t333 SPEC §2 notation · t492 playbook vocabulary.
  * Keep behavior aligned with the workbench parser.
+ *
+ * Multi-level scopes (Phase 3 / P-3): `⫻type/scope/sub:value`.
+ * `scope` is the `/`-joined path. Sections stay flat (G-16); depth is derived.
  */
 (function (root) {
   var CANON_VERSION = "2.4.0-draft";
@@ -12,7 +15,7 @@
     "team", "layer", "rule", "spec", "tas"
   ]);
   var LEGACY_HEADER_RE = /^[\u00D7\u2A3B](?=[A-Za-z])/;
-  var HEADER_RE = /^\u2AFB([A-Za-z][\w-]*)(?:\/([A-Za-z][\w.-]*))?(?::\s*(.*))?$/;
+  var HEADER_RE = /^\u2AFB([A-Za-z][\w-]*)(?:\/([A-Za-z][\w.-]*(?:\/[A-Za-z][\w.-]*)*))?(?::\s*(.*))?$/;
 
   function isKnownType(type) {
     var t = String(type || "").toLowerCase();
@@ -37,6 +40,63 @@
     if (section.scope) label += "/" + section.scope;
     if (section.value) label += ":" + section.value;
     return label;
+  }
+
+  function scopeDepth(scope) {
+    if (!scope) return 0;
+    return String(scope).split("/").length;
+  }
+
+  function isScopeAncestor(parent, child) {
+    if (!parent || !child) return false;
+    if (parent.type !== child.type) return false;
+    if (!child.scope) return false;
+    if (!parent.scope) return true;
+    return child.scope.indexOf(parent.scope + "/") === 0;
+  }
+
+  function parentIndex(sections, index) {
+    var child = sections[index];
+    if (!child) return -1;
+    for (var j = index - 1; j >= 0; j--) {
+      if (isScopeAncestor(sections[j], child)) return j;
+    }
+    return -1;
+  }
+
+  function nestSections(sections) {
+    var list = sections || [];
+    return list.map(function (section, index) {
+      var parent = parentIndex(list, index);
+      var depth = 0;
+      var walk = parent;
+      while (walk >= 0) {
+        depth += 1;
+        walk = parentIndex(list, walk);
+      }
+      return {
+        index: index,
+        parent: parent,
+        depth: depth,
+        scopeDepth: scopeDepth(section.scope)
+      };
+    });
+  }
+
+  function descendantIndexes(sections, index) {
+    var out = [];
+    var nest = nestSections(sections);
+    for (var i = index + 1; i < nest.length; i++) {
+      var walk = nest[i].parent;
+      while (walk >= 0) {
+        if (walk === index) {
+          out.push(i);
+          break;
+        }
+        walk = nest[walk].parent;
+      }
+    }
+    return out;
   }
 
   function parseOcsMessage(text, opts) {
@@ -131,6 +191,11 @@
     isKnownType: isKnownType,
     parseHeaderLine: parseHeaderLine,
     parseOcsMessage: parseOcsMessage,
-    sectionLabel: sectionLabel
+    sectionLabel: sectionLabel,
+    scopeDepth: scopeDepth,
+    isScopeAncestor: isScopeAncestor,
+    parentIndex: parentIndex,
+    nestSections: nestSections,
+    descendantIndexes: descendantIndexes
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

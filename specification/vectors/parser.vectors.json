@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/vectors.schema.json",
   "canon": "2.4.0-draft",
-  "spec": "0.3.0-draft",
+  "spec": "0.4.0-draft",
   "vectors": [
     {
       "id": "basic-sections",
@@ -526,6 +526,153 @@
         ],
         "legacyIgnored": 0,
         "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "nested-scopes",
+      "description": "Multi-level scopes keep the /-joined path. Sections stay flat.",
+      "input": "Nested scopes stay flat.\n\n⫻plan/release:phase-3\nTop-level plan.\n\n⫻data/obj:bundle\nA payload.\n\n⫻data/obj/item:alpha\nChild.\n\n⫻data/obj/item/field:name\nGrandchild.\n\n⫻data/other:sibling\nSibling.\n\n⫻cmd/exec:Aurora\nBranch.\n\n⫻data/obj/x\nWas malformed.",
+      "options": {},
+      "expected": {
+        "preamble": "Nested scopes stay flat.",
+        "sections": [
+          {
+            "type": "plan",
+            "scope": "release",
+            "value": "phase-3",
+            "header": "⫻plan/release:phase-3",
+            "body": "Top-level plan.",
+            "lineStart": 3,
+            "lineEnd": 5,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "obj",
+            "value": "bundle",
+            "header": "⫻data/obj:bundle",
+            "body": "A payload.",
+            "lineStart": 6,
+            "lineEnd": 8,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "obj/item",
+            "value": "alpha",
+            "header": "⫻data/obj/item:alpha",
+            "body": "Child.",
+            "lineStart": 9,
+            "lineEnd": 11,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "obj/item/field",
+            "value": "name",
+            "header": "⫻data/obj/item/field:name",
+            "body": "Grandchild.",
+            "lineStart": 12,
+            "lineEnd": 14,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "other",
+            "value": "sibling",
+            "header": "⫻data/other:sibling",
+            "body": "Sibling.",
+            "lineStart": 15,
+            "lineEnd": 17,
+            "known": true
+          },
+          {
+            "type": "cmd",
+            "scope": "exec",
+            "value": "Aurora",
+            "header": "⫻cmd/exec:Aurora",
+            "body": "Branch.",
+            "lineStart": 18,
+            "lineEnd": 20,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "obj/x",
+            "value": "",
+            "header": "⫻data/obj/x",
+            "body": "Was malformed.",
+            "lineStart": 21,
+            "lineEnd": 22,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "nested-malformed",
+      "description": "Empty or invalid nested scope segments stay malformed.",
+      "input": "⫻data/obj/\n⫻data/obj/9x\n⫻data/ok/item\nbody",
+      "options": {},
+      "expected": {
+        "preamble": "⫻data/obj/\n⫻data/obj/9x",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "ok/item",
+            "value": "",
+            "header": "⫻data/ok/item",
+            "body": "body",
+            "lineStart": 3,
+            "lineEnd": 4,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 2,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "nested-legacy-normalized",
+      "description": "Legacy normalisation rewrites a nested header and stores U+2AFB.",
+      "input": "×data/obj/item:legacy\nnote\n⫻data/obj:kept",
+      "options": {
+        "normalizeLegacy": true
+      },
+      "expected": {
+        "preamble": "",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "obj/item",
+            "value": "legacy",
+            "header": "⫻data/obj/item:legacy",
+            "body": "note",
+            "lineStart": 1,
+            "lineEnd": 2,
+            "known": true
+          },
+          {
+            "type": "data",
+            "scope": "obj",
+            "value": "kept",
+            "header": "⫻data/obj:kept",
+            "body": "",
+            "lineStart": 3,
+            "lineEnd": 3,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 1,
         "malformed": 0,
         "canon": "2.4.0-draft"
       }
