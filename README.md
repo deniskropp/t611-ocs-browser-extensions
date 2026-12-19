@@ -31,10 +31,11 @@ A single source of truth structured for:
 
 ## Status
 
-- **v0.2.0** (from t611) — Phase 2 complete: full section parser, collapse/expand, site adapters, keyboard shortcuts, persistent settings.
+- **v0.3.0** — Phase 3 complete: OCS theme presets, nested scope paths, copy/export, optional OCS mode overlay, and per-site CSS.
+- **v0.2.0** (from t611) — Phase 2: full section parser, collapse/expand, site adapters, keyboard shortcuts, persistent settings.
 - Canonical monorepo established 2026-12-01.
-- Chrome extension source from t611 v0.2.0 is in `extensions/chrome/` (migrated 2026-12-05). `parser.js` matches `deniskropp/t611` at `8434c41`.
-- Preview workbench is in `apps/preview/` (product paths from t611-app `d59fdf9`; auth, multiplayer, and Vercel stayed behind). Next: theming, export, and the optional overlay re-render.
+- Chrome extension source lives in `extensions/chrome/`. Spec is 0.4.0-draft. Only U+2AFB opens a section.
+- Preview workbench is in `apps/preview/` and can exercise every Phase 3 control.
 
 ## Quick Start (Chrome extension)
 

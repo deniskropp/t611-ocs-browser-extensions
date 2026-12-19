@@ -9,7 +9,10 @@ chrome.runtime.onInstalled.addListener(function () {
       collapseByDefault: current.collapseByDefault !== undefined ? current.collapseByDefault : defaults.collapseByDefault,
       normalizeLegacy: current.normalizeLegacy !== undefined ? current.normalizeLegacy : defaults.normalizeLegacy,
       showUnknown: current.showUnknown !== undefined ? current.showUnknown : defaults.showUnknown,
-      sites: Object.assign({}, defaults.sites, current.sites || {})
+      theme: current.theme !== undefined ? current.theme : defaults.theme,
+      overlayEnabled: current.overlayEnabled !== undefined ? current.overlayEnabled : defaults.overlayEnabled,
+      sites: Object.assign({}, defaults.sites, current.sites || {}),
+      siteCss: Object.assign({}, defaults.siteCss, current.siteCss || {})
     });
   });
 });

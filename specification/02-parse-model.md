@@ -9,6 +9,8 @@ parseOcsMessage(text: string | null | undefined, opts?: { normalizeLegacy?: bool
 parseHeaderLine(line: string): HeaderMatch | null
 isKnownType(type: string): boolean
 sectionLabel(s: { type: string; scope: string; value: string }): string   // "type[/scope][:value]"
+scopeDepth(scope: string): number                                       // 0 if empty, else path segments
+nestSections(sections): { index, parent, depth, scopeDepth }[]           // display nest, not a parse tree
 ```
 
 - **P-1** `parseOcsMessage` is total: it MUST NOT throw for any input. `null`/`undefined` parse as `""`.
@@ -29,7 +31,7 @@ type ParseResult = {
 
 type Section = {
   type: string;              // lower-cased (G-9)
-  scope: string;             // "" if absent
+  scope: string;             // "" if absent; otherwise the `/`-joined path (G-11)
   value: string;             // "" if absent; trimmed (G-10)
   header: string;            // header line after G-6 and G-22
   body: string;              // body lines joined with LF; trailing LFs trimmed, leading kept

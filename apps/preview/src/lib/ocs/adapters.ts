@@ -107,7 +107,7 @@ export function findMessageRoots(
     for (const el of nodes) {
       if (selectorByElement.has(el)) continue;
       if (!el.textContent?.includes(marker)) continue;
-      if (el.closest("#ocs-outline-panel, #ocs-outline-reopen")) continue;
+      if (el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast")) continue;
       if (el.closest("textarea, input, select, form")) continue;
       const editable = el.closest("[contenteditable='true']");
       if (editable && editable !== el) continue;

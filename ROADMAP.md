@@ -1,9 +1,9 @@
 # OCS Browser Extensions — Feature Roadmap
 
 **Project:** t611-ocs-browser-extensions  
-**Version:** 0.2.0 (canonical monorepo)  
-**Date:** 2026-12-05  
-**Status:** Phase 2 source is in `extensions/chrome/`. Preview workbench is in `apps/preview/`.
+**Version:** 0.3.0 (canonical monorepo)  
+**Date:** 2026-12-19  
+**Status:** Phase 3 source is in `extensions/chrome/`. Preview workbench is in `apps/preview/`.
 
 ## 1. Purpose
 
@@ -42,14 +42,13 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 - Keyboard shortcuts for navigation and folding (Alt+J / Alt+K / Alt+[ / Alt+] / Alt+O)
 - Persist outline open/closed state, with a reopen button
 
-### Enhanced (Phase 3)
-- Theming system aligned with OCS visual language, beyond the type colours
-- Support for nested or multi-level sections
-- Export structured message (Markdown / plain text with section markers)
-- Copy section or full message with preserved structure
-- Optional “OCS mode” overlay that re-renders the message in a cleaner Space layout
-- Per-site custom CSS injection points
-- Preview workbench in `apps/preview/`. Chrome source lives in `extensions/chrome/`.
+### Enhanced (Phase 3) — done in v0.3.0
+- Theming system aligned with OCS visual language: presets `ocs`, `mono`, `high-contrast`, `host`, persisted in `chrome.storage.local`. No Shadow DOM; prefixed classes; header text still inherits host colour.
+- Nested / multi-level sections via scope paths (`⫻type/scope/sub`). Parser, highlighter, collapse/expand, and outline all use the derived nest. Only U+2AFB opens a section.
+- Copy one section or the full structured message with `⫻` markers preserved. Export Markdown or plain text with markers intact.
+- Optional OCS mode overlay that re-renders a message from the parse result when in-place collapse fights the host DOM. Opt-in, Escape to close, Alt+M to toggle.
+- Per-site custom CSS injection points, stored per adapter id and applied only on the matched site.
+- Preview workbench in `apps/preview/` exercises themes, nested fixtures, copy/export, overlay, and site CSS. Chrome source lives in `extensions/chrome/`.
 
 ### Future / Beyond
 - AI-assisted section summarization or extraction
@@ -67,9 +66,10 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
   - `extensions/chrome/` — Manifest V3 extension
   - `apps/preview/` — testing / QA app
   - `integrations/` — cross-platform adapters
+  - `docs/adr/` — decision records for Phase 3 proposals
 - **manifest.json** (Manifest V3) under `extensions/chrome/`
-- **Content scripts** — shared parser, site adapters, highlighter + collapse + outline
-- **Popup** — settings
+- **Content scripts** — shared parser, export helpers, site adapters, highlighter + collapse + outline + overlay
+- **Popup** — settings, theme, overlay opt-in, per-site CSS
 - **Background service worker** — default seeding
 - **Preview app** — Vite workbench in `apps/preview/` for fixtures, adapters, and the reader
 
@@ -79,7 +79,7 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 |-------|--------------------------------|-------------------------------------------|------------|
 | 1     | MVP Highlighter + Outline      | Manifest scaffold, parser, type-aware highlighting, outline panel | Done (v0.1.4.1) |
 | 2     | Parser + Navigation polish     | Collapse/expand, site adapters, settings persistence | Done (v0.2.0) |
-| 3     | Polish, monorepo & Multi-site  | Theming depth, export, overlay. Preview workbench is in `apps/preview/`. Chrome source is in the tree. | Next |
+| 3     | Polish, monorepo & Multi-site  | Theming depth, nested scopes, export, overlay, site CSS. Preview workbench is in `apps/preview/`. Chrome source is in the tree. | Done (v0.3.0) |
 | 4     | Advanced Features & Integrations | Extensibility, other platforms, OCS tooling hooks | Later |
 
 ## 6. Non-Functional Requirements
@@ -91,21 +91,22 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 - User control (opt-in, per-site, easy disable)
 - Clear separation of concerns in the monorepo
 
-## 7. Decisions (resolved in v0.2.0)
+## 7. Decisions (resolved in v0.2.0 and v0.3.0)
 
 - Headers use a left bar and type colour. Unknown types stay dim and are omitted from the outline unless asked for.
 - Injected UI does not use Shadow DOM so type colour can inherit host text colour. Prefixed classes limit collisions.
 - Preferences stay in `chrome.storage.local`.
 - Character policy follows t333 canon: only U+2AFB opens a section.
+- Multi-level scopes are a display grammar extension (P-3). Sections stay flat; nest depth is derived.
+- Overlay mode is opt-in (P-8). In-place rendering remains the default.
 
 ## 8. Next Immediate Actions
 
-1. Deeper theming aligned with the OCS visual language.
-2. Export a structured message, and copy one section with its marker intact.
-3. Optional overlay that re-renders the message when in-place collapse fights the host DOM.
-4. Ratify or reject the proposals in `specification/08-proposals.md` (spec 0.3.0-draft is populated; run `node specification/tools/run-vectors.mjs`).
+1. Ratify or reject the remaining proposals in `specification/08-proposals.md` (P-1, P-2, P-4, P-5, P-7, P-9) and formally ratify the Phase 3 implementations of P-3, P-6, and P-8.
+2. Run `node specification/tools/run-vectors.mjs` after any parser change. Spec is 0.4.0-draft.
+3. Phase 4: annotations, cross-session indexes, and OCS tooling export targets.
 
-Chrome source migration landed 2026-12-05 from `deniskropp/t611` at `8434c41`. `parser.js` was already that file and was left in place. The preview workbench landed the same day from t611-app `d59fdf9`.
+Chrome source migration landed 2026-12-05 from `deniskropp/t611` at `8434c41`. `parser.js` was already that file and was left in place. The preview workbench landed the same day from t611-app `d59fdf9`. Phase 3 landed 2026-12-19 in this monorepo.
 
 ---
 

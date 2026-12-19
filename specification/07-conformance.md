@@ -5,10 +5,10 @@
 | Level | Who | Requirements |
 |---|---|---|
 | **C1 Parser** | any implementation of 02 | passes every vector in `vectors/parser.vectors.json` for both option sets given; satisfies invariants I-1…I-8 on every vector |
-| **C2 Renderer** | extension content script, preview app message view | C1 + rules D-1…D-19 (03) + A-1…A-7 (04) |
+| **C2 Renderer** | extension content script, preview app message view | C1 + rules D-1…D-22 (03) + A-1…A-7 (04) |
 | **C3 Extension** | `extensions/chrome` | C2 + S-1…S-5 (05) + manifest/adapter consistency (A-3) |
 
-A surface claims a level in its README with the spec version, e.g. *"C3 · spec 0.3.0-draft"*.
+A surface claims a level in its README with the spec version, e.g. *"C3 · spec 0.4.0-draft"*.
 
 ## 2. Vectors
 
@@ -21,11 +21,11 @@ Coverage map:
 | G-4, G-5 | `line-endings-bom` |
 | G-6, G-10 | `value-whitespace`, `empty-value` |
 | G-7, G-12 | `not-at-line-start` |
-| G-8, G-11 | `malformed-headers` |
+| G-8, G-11 | `malformed-headers`, `nested-scopes`, `nested-malformed` |
 | G-9 | `case-folding` |
 | G-13, G-14 | `basic-sections`, `no-marker`, `empty-input` |
 | G-17 | `extension-namespace` |
-| G-21…G-23 | `legacy-strict`, `legacy-normalized`, `legacy-space` |
+| G-21…G-23 | `legacy-strict`, `legacy-normalized`, `legacy-space`, `nested-legacy-normalized` |
 | I-1…I-3 | `empty-bodies`, `trailing-blank-lines` |
 | L-2 / P-1 | `fence-unaware` (documents shipped behaviour; flips if P-1 is accepted) |
 

@@ -1,6 +1,6 @@
 # Preview / Testing App
 
-Local workbench for the OCS Display reader. It renders Space-format fixtures, site-adapter probes, collapse, outline, and the same settings the extension stores.
+Local workbench for the OCS Display reader. It renders Space-format fixtures, site-adapter probes, collapse, outline, nested scopes, themes, copy/export, the OCS mode overlay, per-site CSS, and the same settings the extension stores.
 
 Product paths come from [deniskropp/t611-app](https://github.com/deniskropp/t611-app) at `d59fdf9`:
 

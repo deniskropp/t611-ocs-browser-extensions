@@ -2,7 +2,9 @@
 
 Manifest V3 browser extension for detecting and enhancing OCS Space-format content.
 
-Migrated from [deniskropp/t611](https://github.com/deniskropp/t611).
+Migrated from [deniskropp/t611](https://github.com/deniskropp/t611). Current version: **0.3.0** (Phase 3).
+
+Phase 3 adds theme presets, nested scope paths, copy/export, an opt-in OCS mode overlay, and per-site CSS. Settings stay in `chrome.storage.local`. Only U+2AFB opens a section.
 
 ## Load unpacked
 

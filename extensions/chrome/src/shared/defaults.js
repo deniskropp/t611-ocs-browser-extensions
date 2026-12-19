@@ -9,6 +9,18 @@
     collapseByDefault: false,
     normalizeLegacy: false,
     showUnknown: false,
-    sites: { grok: true, chatgpt: true, claude: true, gemini: true }
+    theme: "ocs",
+    overlayEnabled: false,
+    sites: { grok: true, chatgpt: true, claude: true, gemini: true },
+    siteCss: { grok: "", chatgpt: "", claude: "", gemini: "" }
   };
+
+  root.OCS_THEMES = [
+    { id: "ocs", label: "OCS" },
+    { id: "mono", label: "Mono" },
+    { id: "high-contrast", label: "High contrast" },
+    { id: "host", label: "Host" }
+  ];
+
+  root.OCS_THEME_IDS = { ocs: true, mono: true, "high-contrast": true, host: true };
 })(typeof globalThis !== "undefined" ? globalThis : this);

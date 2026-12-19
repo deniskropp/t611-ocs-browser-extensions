@@ -1,5 +1,14 @@
 # Specification changelog
 
+## 0.4.0-draft — 2026-12-19
+
+- G-11 now accepts multi-level scopes (`⫻type/scope/sub:value`). `scope` is the `/`-joined path. Sections stay flat; display nest depth is derived from same-type prefixes (P-3, ADR 0001).
+- Added vectors `nested-scopes`, `nested-malformed`, and `nested-legacy-normalized`. A 0.3 parser fails `nested-scopes`, so this is a MAJOR spec bump.
+- Display contract: theme presets, nested collapse, copy/export, opt-in OCS mode overlay, per-site CSS (D-20…D-22).
+- Settings: `theme`, `overlayEnabled`, `siteCss`.
+- Section ids `ocs-<msgIndex>-<sectionIndex>-<type>` (P-6, ADR 0002). Overlay profile (P-8, ADR 0003).
+- t333 canon unchanged: only U+2AFB opens a section.
+
 ## 0.3.0-draft — 2026-12-04
 
 - First normative spec set: grammar (01), parse model (02), display contract (03), site adapters (04), settings (05), conformance (07).

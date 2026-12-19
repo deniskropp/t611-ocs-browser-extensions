@@ -1,6 +1,8 @@
 /**
- * Content script. Phase 2: site adapters, collapse, outline persistence, shortcuts.
- * Alt+J / Alt+K move, Alt+[ folds, Alt+] opens, Alt+O toggles the outline.
+ * Content script. Phase 3: theming, nested sections, export/copy,
+ * optional OCS Mode overlay, and per-site custom CSS.
+ * Alt+J / Alt+K move, Alt+[ folds, Alt+] opens, Alt+O toggles the outline,
+ * Alt+M opens OCS mode for the active message.
  */
 (function () {
   var defaults = globalThis.OCS_DEFAULTS || {
@@ -9,8 +11,12 @@
     collapseByDefault: false,
     normalizeLegacy: false,
     showUnknown: false,
-    sites: { grok: true, chatgpt: true, claude: true, gemini: true }
+    theme: "ocs",
+    overlayEnabled: false,
+    sites: { grok: true, chatgpt: true, claude: true, gemini: true },
+    siteCss: { grok: "", chatgpt: "", claude: "", gemini: "" }
   };
+  var themeIds = globalThis.OCS_THEME_IDS || { ocs: true, mono: true, "high-contrast": true, host: true };
 
   var settings = {
     enabled: defaults.enabled,
@@ -18,7 +24,10 @@
     collapseByDefault: defaults.collapseByDefault,
     normalizeLegacy: defaults.normalizeLegacy,
     showUnknown: defaults.showUnknown,
-    sites: Object.assign({}, defaults.sites)
+    theme: defaults.theme,
+    overlayEnabled: defaults.overlayEnabled,
+    sites: Object.assign({}, defaults.sites),
+    siteCss: Object.assign({}, defaults.siteCss)
   };
 
   var originals = new WeakMap();
@@ -26,9 +35,14 @@
   var activeIndex = -1;
   var outlinePanel = null;
   var reopenButton = null;
+  var SITE_CSS_LIMIT = 20000;
+
+  function currentSiteId() {
+    return globalThis.ocsAdapters.siteIdFromHost(location.hostname);
+  }
 
   function siteAllowed() {
-    var id = globalThis.ocsAdapters.siteIdFromHost(location.hostname);
+    var id = currentSiteId();
     if (!id) return true;
     return settings.sites[id] !== false;
   }
@@ -37,18 +51,134 @@
     return settings.enabled && siteAllowed();
   }
 
+  function sanitizeCss(css) {
+    return String(css || "")
+      .replace(/\u0000/g, "")
+      .replace(/<\/style/gi, "")
+      .slice(0, SITE_CSS_LIMIT);
+  }
+
+  function applyTheme() {
+    var theme = themeIds[settings.theme] ? settings.theme : "ocs";
+    document.documentElement.setAttribute("data-ocs-theme", theme);
+  }
+
+  function applySiteCss() {
+    var tag = document.getElementById("ocs-site-css");
+    var id = currentSiteId();
+    var css = displayOn() && id ? sanitizeCss(settings.siteCss[id]) : "";
+    if (!css) {
+      if (tag) tag.remove();
+      return;
+    }
+    if (!tag) {
+      tag = document.createElement("style");
+      tag.id = "ocs-site-css";
+      document.documentElement.appendChild(tag);
+    }
+    if (tag.textContent !== css) tag.textContent = css;
+  }
+
   function applyRootClass() {
     document.documentElement.classList.toggle("ocs-display-off", !displayOn());
+    applyTheme();
+    applySiteCss();
+    if (!displayOn() && globalThis.ocsOverlay) globalThis.ocsOverlay.close();
   }
 
   function headers() {
     return Array.prototype.filter.call(
       document.querySelectorAll(".ocs-section-header"),
       function (header) {
+        if (header.closest("#ocs-overlay")) return false;
         if (settings.showUnknown) return true;
         return header.dataset.ocsKnown !== "false";
       }
     );
+  }
+
+  function originalText(el) {
+    var saved = originals.get(el);
+    if (saved && saved.text) return saved.text;
+    return el.textContent || "";
+  }
+
+  function parsedFor(el) {
+    return globalThis.ocsParser.parseOcsMessage(originalText(el), {
+      normalizeLegacy: settings.normalizeLegacy
+    });
+  }
+
+  function flash(message) {
+    var note = document.getElementById("ocs-toast");
+    if (!note) {
+      note = document.createElement("div");
+      note.id = "ocs-toast";
+      note.setAttribute("role", "status");
+      document.body.appendChild(note);
+    }
+    note.textContent = message;
+    note.classList.add("ocs-toast-show");
+    clearTimeout(note._timer);
+    note._timer = setTimeout(function () { note.classList.remove("ocs-toast-show"); }, 1400);
+  }
+
+  function copyMessage(el) {
+    var text = globalThis.ocsExport.toPlain(parsedFor(el));
+    globalThis.ocsExport.copyText(text).then(function () { flash("Copied message"); }).catch(function () {
+      flash("Copy failed");
+    });
+  }
+
+  function exportMessage(el, format) {
+    var parsed = parsedFor(el);
+    var stamp = globalThis.ocsExport.stamp();
+    if (format === "md") {
+      globalThis.ocsExport.download("ocs-message-" + stamp + ".md", globalThis.ocsExport.toMarkdown(parsed), "text/markdown;charset=utf-8");
+    } else {
+      globalThis.ocsExport.download("ocs-message-" + stamp + ".txt", globalThis.ocsExport.toPlain(parsed), "text/plain;charset=utf-8");
+    }
+  }
+
+  function openOverlay(el) {
+    if (!el) return;
+    globalThis.ocsOverlay.open({
+      text: originalText(el),
+      normalizeLegacy: settings.normalizeLegacy,
+      collapseByDefault: settings.collapseByDefault,
+      title: "OCS mode"
+    });
+  }
+
+  function ensureTools(el) {
+    var existing = el.querySelector(":scope > .ocs-message-tools");
+    if (existing) existing.remove();
+    var tools = document.createElement("div");
+    tools.className = "ocs-message-tools";
+    tools.setAttribute("role", "toolbar");
+    tools.setAttribute("aria-label", "OCS message actions");
+
+    function add(label, title, handler) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "ocs-tool-btn";
+      button.textContent = label;
+      button.title = title;
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        handler();
+      });
+      tools.appendChild(button);
+    }
+
+    add("Copy", "Copy structured message", function () { copyMessage(el); });
+    add("MD", "Export Markdown", function () { exportMessage(el, "md"); });
+    add("TXT", "Export plain text", function () { exportMessage(el, "txt"); });
+    if (settings.overlayEnabled) {
+      add("OCS mode", "Open OCS mode overlay", function () { openOverlay(el); });
+    }
+    el.insertBefore(tools, el.firstChild);
   }
 
   function ensureReopen() {
@@ -76,6 +206,12 @@
       "<span>\u2AFB Outline</span>" +
       '<button class="ocs-outline-close" type="button" title="Hide" aria-label="Hide outline">\u00D7</button>' +
       "</div>" +
+      '<div class="ocs-outline-actions">' +
+      '<button type="button" class="ocs-outline-action" data-ocs-outline-copy>Copy</button>' +
+      '<button type="button" class="ocs-outline-action" data-ocs-outline-md>MD</button>' +
+      '<button type="button" class="ocs-outline-action" data-ocs-outline-txt>TXT</button>' +
+      '<button type="button" class="ocs-outline-action" data-ocs-outline-overlay>OCS mode</button>' +
+      "</div>" +
       '<div class="ocs-outline-list"></div>';
     document.body.appendChild(outlinePanel);
     outlinePanel.querySelector(".ocs-outline-close").addEventListener("click", function () {
@@ -83,7 +219,30 @@
       chrome.storage.local.set({ outlineOpen: false });
       updateOutline();
     });
+    outlinePanel.querySelector("[data-ocs-outline-copy]").addEventListener("click", function () {
+      var root = activeRoot();
+      if (root) copyMessage(root);
+    });
+    outlinePanel.querySelector("[data-ocs-outline-md]").addEventListener("click", function () {
+      var root = activeRoot();
+      if (root) exportMessage(root, "md");
+    });
+    outlinePanel.querySelector("[data-ocs-outline-txt]").addEventListener("click", function () {
+      var root = activeRoot();
+      if (root) exportMessage(root, "txt");
+    });
+    outlinePanel.querySelector("[data-ocs-outline-overlay]").addEventListener("click", function () {
+      var root = activeRoot();
+      if (root) openOverlay(root);
+    });
     return outlinePanel;
+  }
+
+  function activeRoot() {
+    var list = headers();
+    var header = list[activeIndex] || list[0];
+    if (header) return header.closest("[data-ocs-processed]");
+    return document.querySelector("[data-ocs-processed]");
   }
 
   function updateOutline() {
@@ -103,11 +262,15 @@
 
     panel = ensureOutlinePanel();
     panel.classList.remove("ocs-outline-hidden");
+    var overlayBtn = panel.querySelector("[data-ocs-outline-overlay]");
+    if (overlayBtn) overlayBtn.hidden = !settings.overlayEnabled;
     if (reopen) reopen.classList.add("ocs-reopen-hidden");
     var list = panel.querySelector(".ocs-outline-list");
     list.innerHTML = "";
     listHeaders.forEach(function (span, index) {
       var type = span.dataset.ocsType || "unknown";
+      var section = span.closest(".ocs-section");
+      var depth = section ? Number(section.dataset.ocsDepth || 0) : 0;
       var label = globalThis.ocsParser.sectionLabel({
         type: type,
         scope: span.dataset.ocsScope || "",
@@ -118,12 +281,14 @@
       item.className = "ocs-outline-item ocs-type-" + type;
       item.dataset.ocsType = type;
       item.dataset.ocsKnown = span.dataset.ocsKnown || "true";
+      item.dataset.ocsDepth = String(depth);
+      item.style.setProperty("--ocs-depth", String(depth));
       if (index === activeIndex) item.classList.add("ocs-outline-active");
       var typeEl = document.createElement("span");
       typeEl.className = "ocs-outline-type";
       typeEl.textContent = label;
       item.appendChild(typeEl);
-      item.title = span.textContent || label;
+      item.title = span.getAttribute("title") || label;
       item.addEventListener("click", function () {
         activeIndex = index;
         span.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -135,19 +300,23 @@
     });
   }
 
-  function processRoot(el) {
+  function processRoot(el, msgIndex) {
     var saved = originals.get(el);
-    var ours = !!el.querySelector(".ocs-section, .ocs-section-header");
+    var ours = !!el.querySelector(".ocs-section, .ocs-section-header, .ocs-message-tools");
     if (ours && saved && saved.gen === settingsGen && el.dataset.ocsStamp === el.textContent) return;
     if (!ours) {
-      originals.set(el, { html: el.innerHTML, gen: settingsGen });
+      originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
     } else if (saved && saved.gen !== settingsGen) {
       el.innerHTML = saved.html;
-      originals.set(el, { html: saved.html, gen: settingsGen });
+      originals.set(el, { html: saved.html, text: saved.text, gen: settingsGen });
+    } else if (!saved) {
+      originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
     }
     globalThis.ocsHighlighter.highlightHeaders(el, settings.normalizeLegacy);
-    globalThis.ocsHighlighter.sectionize(el, settings.collapseByDefault);
+    globalThis.ocsHighlighter.sectionize(el, settings.collapseByDefault, { msgIndex: msgIndex });
+    ensureTools(el);
     el.dataset.ocsProcessed = "true";
+    el.dataset.ocsMsg = String(msgIndex);
     el.dataset.ocsStamp = el.textContent;
   }
 
@@ -157,11 +326,24 @@
       updateOutline();
       return;
     }
-    var id = globalThis.ocsAdapters.siteIdFromHost(location.hostname);
+    var id = currentSiteId();
     var adapter = (id && globalThis.ocsAdapters.adapterById(id)) || globalThis.ocsAdapters.ADAPTERS[0];
     var hits = globalThis.ocsAdapters.findMessageRoots(document, adapter);
-    hits.forEach(function (hit) { processRoot(hit.el); });
+    hits.forEach(function (hit, index) { processRoot(hit.el, index); });
     setTimeout(updateOutline, 40);
+  }
+
+  function asTheme(value) {
+    return themeIds[value] ? value : defaults.theme;
+  }
+
+  function readSiteCss(stored) {
+    var next = Object.assign({}, defaults.siteCss);
+    var source = stored && stored.siteCss && typeof stored.siteCss === "object" ? stored.siteCss : {};
+    Object.keys(next).forEach(function (id) {
+      next[id] = typeof source[id] === "string" ? source[id] : "";
+    });
+    return next;
   }
 
   function readSettings(stored) {
@@ -170,7 +352,17 @@
     settings.collapseByDefault = stored.collapseByDefault === true;
     settings.normalizeLegacy = stored.normalizeLegacy === true;
     settings.showUnknown = stored.showUnknown === true;
+    settings.theme = asTheme(stored.theme);
+    settings.overlayEnabled = stored.overlayEnabled === true;
     settings.sites = Object.assign({}, defaults.sites, stored.sites || {});
+    settings.siteCss = readSiteCss(stored);
+  }
+
+  function structuralChange(previous) {
+    return previous.normalizeLegacy !== settings.normalizeLegacy ||
+      previous.collapseByDefault !== settings.collapseByDefault ||
+      previous.overlayEnabled !== settings.overlayEnabled ||
+      previous.theme !== settings.theme;
   }
 
   chrome.storage.local.get(null, function (stored) {
@@ -180,15 +372,17 @@
 
   chrome.storage.onChanged.addListener(function (changes, area) {
     if (area !== "local") return;
-    var previousNormalize = settings.normalizeLegacy;
-    var previousCollapse = settings.collapseByDefault;
+    var previous = {
+      normalizeLegacy: settings.normalizeLegacy,
+      collapseByDefault: settings.collapseByDefault,
+      overlayEnabled: settings.overlayEnabled,
+      theme: settings.theme
+    };
     chrome.storage.local.get(null, function (stored) {
       readSettings(stored || {});
-      if (previousNormalize !== settings.normalizeLegacy || previousCollapse !== settings.collapseByDefault) {
-        settingsGen += 1;
-      }
+      if (structuralChange(previous)) settingsGen += 1;
       document.querySelectorAll("[data-ocs-processed]").forEach(function (el) {
-        if (previousNormalize !== settings.normalizeLegacy) delete el.dataset.ocsProcessed;
+        if (previous.normalizeLegacy !== settings.normalizeLegacy) delete el.dataset.ocsProcessed;
       });
       processMessages();
     });
@@ -200,7 +394,7 @@
       var target = mutation.target;
       var el = target.nodeType === 1 ? target : target.parentElement;
       if (!el || !el.closest) return true;
-      if (el.closest("#ocs-outline-panel, #ocs-outline-reopen")) return false;
+      if (el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast, #ocs-site-css, .ocs-message-tools, .ocs-copy-btn, .ocs-collapse-btn")) return false;
       return true;
     });
     if (!relevant) return;
@@ -211,6 +405,11 @@
 
   document.addEventListener("keydown", function (event) {
     if (!displayOn()) return;
+    if (event.key === "Escape" && globalThis.ocsOverlay && globalThis.ocsOverlay.isOpen()) {
+      event.preventDefault();
+      globalThis.ocsOverlay.close();
+      return;
+    }
     if (!event.altKey || event.metaKey || event.ctrlKey) return;
     var target = event.target;
     if (target && target.closest && target.closest("textarea, input, select, [contenteditable='true']")) return;
@@ -220,6 +419,13 @@
       settings.outlineOpen = !settings.outlineOpen;
       chrome.storage.local.set({ outlineOpen: settings.outlineOpen });
       updateOutline();
+      return;
+    }
+    if (event.code === "KeyM") {
+      if (!settings.overlayEnabled) return;
+      event.preventDefault();
+      if (globalThis.ocsOverlay.isOpen()) globalThis.ocsOverlay.close();
+      else openOverlay(activeRoot());
       return;
     }
     if (!list.length) return;
@@ -241,13 +447,7 @@
       var section = current && current.closest(".ocs-section");
       if (!section) return;
       var fold = event.key === "[" || event.code === "BracketLeft";
-      section.classList.toggle("ocs-collapsed", fold);
-      var button = section.querySelector(".ocs-collapse-btn");
-      if (button) {
-        button.textContent = fold ? "\u25B8" : "\u25BE";
-        button.setAttribute("aria-expanded", fold ? "false" : "true");
-        button.setAttribute("aria-label", fold ? "Expand section" : "Fold section");
-      }
+      globalThis.ocsHighlighter.setCollapsed(section, fold);
     }
   });
 })();

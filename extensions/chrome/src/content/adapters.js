@@ -80,7 +80,7 @@
       Array.prototype.forEach.call(nodes, function (el) {
         if (selectorByElement.has(el)) return;
         if (!el.textContent || el.textContent.indexOf(mark) === -1) return;
-        if (el.closest && el.closest("#ocs-outline-panel, #ocs-outline-reopen")) return;
+        if (el.closest && el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast")) return;
         if (el.closest && el.closest("textarea, input, select, form")) return;
         var editable = el.closest && el.closest("[contenteditable='true']");
         if (editable && editable !== el) return;

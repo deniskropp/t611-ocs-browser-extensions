@@ -28,6 +28,13 @@ export type ParseResult = {
   canon: typeof CANON_VERSION;
 };
 
+export type NestInfo = {
+  index: number;
+  parent: number;
+  depth: number;
+  scopeDepth: number;
+};
+
 type OpenSection = ParsedHeader & {
   bodyLines: string[];
   lineStart: number;
@@ -54,6 +61,67 @@ export function sectionLabel(section: Pick<OcsSection, "type" | "scope" | "value
   return label;
 }
 
+export function scopeDepth(scope: string): number {
+  if (!scope) return 0;
+  return scope.split("/").length;
+}
+
+export function isScopeAncestor(
+  parent: Pick<OcsSection, "type" | "scope">,
+  child: Pick<OcsSection, "type" | "scope">,
+): boolean {
+  if (parent.type !== child.type) return false;
+  if (!child.scope) return false;
+  if (!parent.scope) return true;
+  return child.scope.startsWith(`${parent.scope}/`);
+}
+
+export function parentIndex(sections: readonly Pick<OcsSection, "type" | "scope">[], index: number): number {
+  const child = sections[index];
+  if (!child) return -1;
+  for (let j = index - 1; j >= 0; j--) {
+    if (isScopeAncestor(sections[j], child)) return j;
+  }
+  return -1;
+}
+
+export function nestSections(sections: readonly Pick<OcsSection, "type" | "scope">[]): NestInfo[] {
+  return sections.map((section, index) => {
+    const parent = parentIndex(sections, index);
+    let depth = 0;
+    let walk = parent;
+    while (walk >= 0) {
+      depth += 1;
+      walk = parentIndex(sections, walk);
+    }
+    return {
+      index,
+      parent,
+      depth,
+      scopeDepth: scopeDepth(section.scope),
+    };
+  });
+}
+
+export function descendantIndexes(
+  sections: readonly Pick<OcsSection, "type" | "scope">[],
+  index: number,
+): number[] {
+  const nest = nestSections(sections);
+  const out: number[] = [];
+  for (let i = index + 1; i < nest.length; i++) {
+    let walk = nest[i].parent;
+    while (walk >= 0) {
+      if (walk === index) {
+        out.push(i);
+        break;
+      }
+      walk = nest[walk].parent;
+    }
+  }
+  return out;
+}
+
 function finish(section: OpenSection): OcsSection {
   return {
     type: section.type,
@@ -70,8 +138,9 @@ function finish(section: OpenSection): OcsSection {
 /**
  * Split a message into preamble + sections.
  * A header is a full line whose first character is U+2AFB, then a type ident,
- * optional `/scope`, optional `:value`. No space is allowed after the marker.
+ * optional `/`-joined scope path, optional `:value`. No space is allowed after the marker.
  * Legacy sigils are ignored unless `normalizeLegacy` rewrites them first.
+ * Sections stay flat; nesting is derived from scope paths.
  */
 export function parseOcsMessage(
   text: string,

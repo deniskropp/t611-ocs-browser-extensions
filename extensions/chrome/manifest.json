@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "OCS/Display",
-  "version": "0.2.0",
-  "description": "Reads OCS Space-format sections (U+2AFB) in AI chats: type-aware headers, collapse, and an outline.",
+  "version": "0.3.0",
+  "description": "Reads OCS Space-format sections (U+2AFB) in AI chats: theming, nested sections, collapse, outline, export, and an optional OCS mode overlay.",
   "action": {
     "default_popup": "src/popup/popup.html",
     "default_title": "OCS/Display"
@@ -23,8 +23,10 @@
       "js": [
         "src/shared/defaults.js",
         "src/content/parser.js",
+        "src/content/export.js",
         "src/content/adapters.js",
         "src/content/highlighter.js",
+        "src/content/overlay.js",
         "src/content/content.js"
       ],
       "css": ["src/content/styles.css"],

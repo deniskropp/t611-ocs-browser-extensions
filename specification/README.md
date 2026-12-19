@@ -1,6 +1,6 @@
 # OCS Browser Display — Specification
 
-**Spec version:** 0.3.0-draft · **Canon:** t333 `2.4.0-draft` · **Status:** draft, awaiting ratification
+**Spec version:** 0.4.0-draft · **Canon:** t333 `2.4.0-draft` · **Status:** draft, awaiting ratification
 
 This directory is the normative contract for every OCS browser surface in this monorepo: the Chrome extension (`extensions/chrome/`), the preview app (`apps/preview/`) and future integrations. Format rules are inherited from [t333 `canon/SPEC.md`](https://github.com/deniskropp/t333/blob/main/canon/SPEC.md); this spec adds what t333 deliberately leaves open: how a browser parses, renders and lets a user navigate Space-format text.
 
@@ -33,7 +33,7 @@ node specification/tools/run-vectors.mjs path/to/parser.js
 - The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119 / RFC 8174.
 - `⫻` always means U+2AFB TRIPLE SOLIDUS BINARY RELATION. Documents MUST NOT write the marker as `××`, `×` or `⨻`.
 - Each normative rule carries an ID (`G-3`, `D-7`, …). Tests, code comments and ADRs cite rules by ID.
-- "Shipped" describes current behaviour of `extensions/chrome` v0.2.0. Where shipped behaviour differs from the target, the gap is listed in [08](08-proposals.md), never silently changed.
+- "Shipped" describes current behaviour of `extensions/chrome` v0.3.0. Where shipped behaviour differs from the target, the gap is listed in [08](08-proposals.md), never silently changed.
 
 ## Versioning
 

@@ -8,7 +8,7 @@
   "required": ["type", "scope", "value", "header", "body", "lineStart", "lineEnd", "known"],
   "properties": {
     "type": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "description": "Lower-cased type (G-9)." },
-    "scope": { "type": "string", "pattern": "^(|[A-Za-z][A-Za-z0-9_.-]*)$" },
+    "scope": { "type": "string", "pattern": "^(|[A-Za-z][A-Za-z0-9_.-]*(/[A-Za-z][A-Za-z0-9_.-]*)*)$", "description": "Empty, or a /-joined path of scope segments (G-11)." },
     "value": { "type": "string", "description": "Trimmed; may be empty (G-10)." },
     "header": { "type": "string", "pattern": "^\u2AFB", "description": "Header line after G-6/G-22." },
     "body": { "type": "string" },

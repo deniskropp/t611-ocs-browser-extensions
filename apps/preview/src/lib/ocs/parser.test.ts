@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { MARKER } from "./canon.ts";
 import { FIXTURES } from "./fixtures.ts";
-import { parseOcsMessage, sectionLabel } from "./parser.ts";
+import { descendantIndexes, nestSections, parseHeaderLine, parseOcsMessage, sectionLabel } from "./parser.ts";
 
 const M = MARKER;
 const TIMES = "\u00D7";
@@ -78,9 +78,37 @@ describe("parseOcsMessage", () => {
       const parsed = parseOcsMessage(fixture.text);
       assert.ok(parsed.sections.length > 0, fixture.id);
     }
-    const legacy = parseOcsMessage(FIXTURES[1].text);
+    const legacyFixture = FIXTURES.find((fixture) => fixture.id === "legacy");
+    assert.ok(legacyFixture);
+    const legacy = parseOcsMessage(legacyFixture.text);
+    const nestedFixture = FIXTURES.find((fixture) => fixture.id === "nested");
+    assert.ok(nestedFixture);
+    const nested = parseOcsMessage(nestedFixture.text);
+    assert.equal(nested.malformed, 0);
+    assert.equal(nested.sections.some((section) => section.scope === "obj/item/field"), true);
     assert.equal(legacy.legacyIgnored, 2);
     assert.equal(legacy.sections.some((section) => section.type === "display"), false);
     assert.equal(legacy.malformed, 1);
   });
+
+  it("accepts multi-level scopes and keeps the joined path", () => {
+    const parsed = parseOcsMessage(`${M}data/obj/item:alpha\nbody\n${M}data/obj/item/field:name`);
+    assert.equal(parsed.malformed, 0);
+    assert.equal(parsed.sections[0].scope, "obj/item");
+    assert.equal(parsed.sections[1].scope, "obj/item/field");
+    assert.equal(sectionLabel(parsed.sections[0]), "data/obj/item:alpha");
+    assert.equal(parseHeaderLine(`${M}data/obj/`), null);
+    assert.equal(parseHeaderLine(`${M}data/obj/9x`), null);
+  });
+
+  it("derives nest depth from same-type scope prefixes", () => {
+    const parsed = parseOcsMessage(
+      [`${M}data/obj`, `${M}data/obj/item`, `${M}data/obj/item/field`, `${M}data/other`, `${M}cmd/exec`].join("\n"),
+    );
+    const nest = nestSections(parsed.sections);
+    assert.deepEqual(nest.map((item) => item.depth), [0, 1, 2, 0, 0]);
+    assert.deepEqual(descendantIndexes(parsed.sections, 0), [1, 2]);
+    assert.deepEqual(descendantIndexes(parsed.sections, 1), [2]);
+  });
 });
+
