@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { MARKER } from "./canon.ts";
 import { FIXTURES } from "./fixtures.ts";
+import { isKnownType } from "./canon.ts";
 import { descendantIndexes, nestSections, parseHeaderLine, parseOcsMessage, sectionLabel } from "./parser.ts";
 
 const M = MARKER;
@@ -109,6 +110,17 @@ describe("parseOcsMessage", () => {
     assert.deepEqual(nest.map((item) => item.depth), [0, 1, 2, 0, 0]);
     assert.deepEqual(descendantIndexes(parsed.sections, 0), [1, 2]);
     assert.deepEqual(descendantIndexes(parsed.sections, 1), [2]);
+  });
+
+  it("is total on null and undefined inputs", () => {
+    assert.equal(parseHeaderLine(null), null);
+    assert.equal(parseHeaderLine(undefined), null);
+    assert.equal(isKnownType(null), false);
+    assert.equal(isKnownType(undefined), false);
+    const empty = parseOcsMessage(null);
+    assert.equal(empty.preamble, "");
+    assert.equal(empty.sections.length, 0);
+    assert.equal(parseOcsMessage(undefined).sections.length, 0);
   });
 });
 

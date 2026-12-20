@@ -1,10 +1,31 @@
+:root {
+  color-scheme: light dark;
+  --popup-bg: #0e1116;
+  --popup-fg: #e6edf3;
+  --popup-muted: #8b949e;
+  --popup-border: #30363d;
+  --popup-field: #161b22;
+  --popup-accent: #e3b341;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --popup-bg: #ffffff;
+    --popup-fg: #1f2328;
+    --popup-muted: #59636e;
+    --popup-border: #d0d7de;
+    --popup-field: #f6f8fa;
+    --popup-accent: #9a6700;
+  }
+}
+
 body {
   width: 300px;
   margin: 0;
   padding: 12px;
   font-family: system-ui, sans-serif;
-  background: #0e1116;
-  color: #e6edf3;
+  background: var(--popup-bg);
+  color: var(--popup-fg);
 }
 header {
   display: flex;
@@ -19,7 +40,7 @@ h1 {
 header span,
 .hint,
 .sites {
-  color: #8b949e;
+  color: var(--popup-muted);
   font-size: 11px;
 }
 .sites {
@@ -45,16 +66,16 @@ header span,
 input,
 select,
 textarea {
-  accent-color: #e3b341;
+  accent-color: var(--popup-accent);
 }
 select,
 textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #30363d;
+  border: 1px solid var(--popup-border);
   border-radius: 6px;
-  background: #161b22;
-  color: #e6edf3;
+  background: var(--popup-field);
+  color: var(--popup-fg);
   font: inherit;
   font-size: 12px;
   padding: 6px 8px;

@@ -67,6 +67,20 @@
     return null;
   }
 
+  function isEditableElement(el) {
+    if (!el || el.nodeType !== 1 || !el.hasAttribute || !el.hasAttribute("contenteditable")) return false;
+    return el.getAttribute("contenteditable") !== "false";
+  }
+
+  function closestEditable(el) {
+    var node = el;
+    while (node && node.nodeType === 1) {
+      if (isEditableElement(node)) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+
   function findMessageRoots(doc, adapter, marker) {
     var mark = marker || (root.ocsParser && root.ocsParser.MARKER) || "\u2AFB";
     var selectorByElement = new Map();
@@ -82,7 +96,7 @@
         if (!el.textContent || el.textContent.indexOf(mark) === -1) return;
         if (el.closest && el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast")) return;
         if (el.closest && el.closest("textarea, input, select, form")) return;
-        var editable = el.closest && el.closest("[contenteditable='true']");
+        var editable = closestEditable(el);
         if (editable && editable !== el) return;
         selectorByElement.set(el, selector);
       });
@@ -102,6 +116,8 @@
     ADAPTERS: ADAPTERS,
     siteIdFromHost: siteIdFromHost,
     adapterById: adapterById,
-    findMessageRoots: findMessageRoots
+    findMessageRoots: findMessageRoots,
+    isEditableElement: isEditableElement,
+    closestEditable: closestEditable
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

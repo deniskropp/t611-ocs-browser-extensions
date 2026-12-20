@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as Switch from "@radix-ui/react-switch";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { ADAPTERS, adapterById, findMessageRoots, probeAttributes, type SiteId } from "@/lib/ocs/adapters";
+import { ADAPTERS, adapterById, closestEditable, findMessageRoots, probeAttributes, type SiteId } from "@/lib/ocs/adapters";
 import { CANON_VERSION } from "@/lib/ocs/canon";
 import { copyText, download, sectionText, stamp, toMarkdown, toPlain } from "@/lib/ocs/export";
 import { fixtureById, FIXTURES } from "@/lib/ocs/fixtures";
@@ -17,10 +17,19 @@ import {
 } from "@/lib/ocs/settings";
 
 function nextVisible(sections: OcsSection[], from: number, dir: 1 | -1, showUnknown: boolean): number {
-  for (let i = from + dir; i >= 0 && i < sections.length; i += dir) {
-    if (sections[i].known || showUnknown) return i;
+  if (!sections.length) return from;
+  const count = sections.length;
+  for (let step = 1; step <= count; step++) {
+    const index = (from + dir * step + count * 8) % count;
+    if (sections[index].known || showUnknown) return index;
   }
   return from;
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.closest("textarea, input, select")) return true;
+  return closestEditable(target) != null;
 }
 
 function hiddenByAncestor(sections: OcsSection[], collapsed: Set<number>, index: number): boolean {
@@ -134,8 +143,7 @@ export function Workbench() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      const target = event.target;
-      if (target instanceof HTMLElement && target.closest("textarea, input, select, [contenteditable='true']")) {
+      if (isTypingTarget(event.target)) {
         return;
       }
       if (event.key === "Escape" && overlayOpen) {
@@ -143,9 +151,9 @@ export function Workbench() {
         closeOverlay();
         return;
       }
-      if (event.metaKey || event.ctrlKey) return;
+      if (!event.altKey || event.metaKey || event.ctrlKey) return;
       const sections = parsed.sections;
-      if ((event.code === "KeyJ" || event.code === "KeyK") && !event.shiftKey) {
+      if (event.code === "KeyJ" || event.code === "KeyK") {
         event.preventDefault();
         const dir = event.code === "KeyJ" ? 1 : -1;
         setActive((current) => nextVisible(sections, current, dir, settings.showUnknown));

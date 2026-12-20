@@ -63,6 +63,54 @@
     document.documentElement.setAttribute("data-ocs-theme", theme);
   }
 
+  function parseCssColor(value) {
+    var match = String(value || "").match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!match) return null;
+    return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] == null ? 1 : Number(match[4]) };
+  }
+
+  function relativeLuminance(color) {
+    function channel(value) {
+      var c = value / 255;
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+    return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+  }
+
+  function hostIsLight() {
+    var node = document.querySelector("[data-ocs-processed]") || document.body || document.documentElement;
+    while (node) {
+      var painted = parseCssColor(window.getComputedStyle(node).backgroundColor);
+      if (painted && painted.a >= 0.5) return relativeLuminance(painted) > 0.45;
+      node = node.parentElement;
+    }
+    var scheme = String(window.getComputedStyle(document.documentElement).colorScheme || "");
+    if (/\blight\b/.test(scheme) && !/\bdark\b/.test(scheme)) return true;
+    if (/\bdark\b/.test(scheme) && !/\blight\b/.test(scheme)) return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+  }
+
+  function applyHostContrast() {
+    document.documentElement.setAttribute("data-ocs-host", hostIsLight() ? "light" : "dark");
+  }
+
+  function isTypingTarget(target) {
+    if (!target || !target.closest) return false;
+    if (target.closest("textarea, input, select")) return true;
+    var editable = globalThis.ocsAdapters && globalThis.ocsAdapters.closestEditable
+      ? globalThis.ocsAdapters.closestEditable(target)
+      : null;
+    if (editable) return true;
+    var node = target.nodeType === 1 ? target : target.parentElement;
+    while (node) {
+      if (node.hasAttribute && node.hasAttribute("contenteditable") && node.getAttribute("contenteditable") !== "false") {
+        return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
   function applySiteCss() {
     var tag = document.getElementById("ocs-site-css");
     var id = currentSiteId();
@@ -82,6 +130,7 @@
   function applyRootClass() {
     document.documentElement.classList.toggle("ocs-display-off", !displayOn());
     applyTheme();
+    applyHostContrast();
     applySiteCss();
     if (!displayOn() && globalThis.ocsOverlay) globalThis.ocsOverlay.close();
   }
@@ -269,6 +318,7 @@
     list.innerHTML = "";
     listHeaders.forEach(function (span, index) {
       var type = span.dataset.ocsType || "unknown";
+      var known = span.dataset.ocsKnown !== "false";
       var section = span.closest(".ocs-section");
       var depth = section ? Number(section.dataset.ocsDepth || 0) : 0;
       var label = globalThis.ocsParser.sectionLabel({
@@ -278,7 +328,7 @@
       });
       var item = document.createElement("button");
       item.type = "button";
-      item.className = "ocs-outline-item ocs-type-" + type;
+      item.className = "ocs-outline-item ocs-type-" + globalThis.ocsHighlighter.cssType(type, known);
       item.dataset.ocsType = type;
       item.dataset.ocsKnown = span.dataset.ocsKnown || "true";
       item.dataset.ocsDepth = String(depth);
@@ -300,18 +350,16 @@
     });
   }
 
+  function hasOurMarkup(el) {
+    return !!el.querySelector(".ocs-section, .ocs-section-header, .ocs-message-tools");
+  }
+
   function processRoot(el, msgIndex) {
     var saved = originals.get(el);
-    var ours = !!el.querySelector(".ocs-section, .ocs-section-header, .ocs-message-tools");
+    var ours = hasOurMarkup(el);
     if (ours && saved && saved.gen === settingsGen && el.dataset.ocsStamp === el.textContent) return;
-    if (!ours) {
-      originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
-    } else if (saved && saved.gen !== settingsGen) {
-      el.innerHTML = saved.html;
-      originals.set(el, { html: saved.html, text: saved.text, gen: settingsGen });
-    } else if (!saved) {
-      originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
-    }
+    if (ours) globalThis.ocsHighlighter.unwrapRoot(el);
+    originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
     globalThis.ocsHighlighter.highlightHeaders(el, settings.normalizeLegacy);
     globalThis.ocsHighlighter.sectionize(el, settings.collapseByDefault, { msgIndex: msgIndex });
     ensureTools(el);
@@ -395,13 +443,15 @@
       var el = target.nodeType === 1 ? target : target.parentElement;
       if (!el || !el.closest) return true;
       if (el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast, #ocs-site-css, .ocs-message-tools, .ocs-copy-btn, .ocs-collapse-btn")) return false;
+      if (mutation.type === "attributes" && mutation.attributeName && mutation.attributeName.indexOf("data-ocs-") === 0) return false;
       return true;
     });
     if (!relevant) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(processMessages, 150);
   });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style"] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-color-mode"] });
 
   document.addEventListener("keydown", function (event) {
     if (!displayOn()) return;
@@ -411,10 +461,9 @@
       return;
     }
     if (!event.altKey || event.metaKey || event.ctrlKey) return;
-    var target = event.target;
-    if (target && target.closest && target.closest("textarea, input, select, [contenteditable='true']")) return;
+    if (isTypingTarget(event.target)) return;
     var list = headers();
-    if (event.key === "o" || event.key === "O" || event.code === "KeyO") {
+    if (event.code === "KeyO") {
       event.preventDefault();
       settings.outlineOpen = !settings.outlineOpen;
       chrome.storage.local.set({ outlineOpen: settings.outlineOpen });
@@ -441,13 +490,12 @@
       updateOutline();
       return;
     }
-    if (event.key === "[" || event.key === "]" || event.code === "BracketLeft" || event.code === "BracketRight") {
+    if (event.code === "BracketLeft" || event.code === "BracketRight") {
       event.preventDefault();
       var current = list[activeIndex] || list[0];
       var section = current && current.closest(".ocs-section");
       if (!section) return;
-      var fold = event.key === "[" || event.code === "BracketLeft";
-      globalThis.ocsHighlighter.setCollapsed(section, fold);
+      globalThis.ocsHighlighter.setCollapsed(section, event.code === "BracketLeft");
     }
   });
 })();
