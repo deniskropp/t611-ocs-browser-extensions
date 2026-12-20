@@ -4,13 +4,50 @@
  * Nested scopes indent and fold with their ancestors.
  */
 (function (root) {
+  var BLOCK_TAGS = {
+    ADDRESS: 1, ARTICLE: 1, ASIDE: 1, BLOCKQUOTE: 1, DD: 1, DETAILS: 1, DIALOG: 1,
+    DIV: 1, DL: 1, DT: 1, FIELDSET: 1, FIGCAPTION: 1, FIGURE: 1, FOOTER: 1, FORM: 1,
+    H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, HEADER: 1, HGROUP: 1, HR: 1, LI: 1,
+    MAIN: 1, NAV: 1, OL: 1, P: 1, PRE: 1, SECTION: 1, TABLE: 1, UL: 1
+  };
+  var LINE_DISPLAY = {
+    block: 1, flex: 1, "list-item": 1, table: 1, grid: 1, "flow-root": 1
+  };
+
+  function closestEditable(el) {
+    if (root.ocsAdapters && root.ocsAdapters.closestEditable) return root.ocsAdapters.closestEditable(el);
+    var node = el;
+    while (node && node.nodeType === 1) {
+      if (node.hasAttribute && node.hasAttribute("contenteditable") && node.getAttribute("contenteditable") !== "false") {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function skipTextNode(node, scope) {
+    var parent = node.parentElement;
+    if (!parent) return true;
+    if (parent.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, .ocs-section-header, .ocs-message-tools, .ocs-copy-btn, .ocs-collapse-btn")) {
+      return true;
+    }
+    if (parent.closest("textarea, input, select, form")) return true;
+    var editable = closestEditable(parent);
+    if (editable && editable !== scope) return true;
+    return false;
+  }
+
   function nodeStartsLine(textNode) {
     var prev = textNode.previousSibling;
     if (!prev) return true;
     if (prev.nodeName === "BR") return true;
     if (prev.nodeType === 1) {
-      var display = window.getComputedStyle(prev).display;
-      if (display === "block" || display === "flex" || display === "list-item" || display === "table") return true;
+      if (BLOCK_TAGS[prev.nodeName]) return true;
+      if (prev.nodeName.indexOf("-") !== -1) {
+        var display = window.getComputedStyle(prev).display;
+        if (LINE_DISPLAY[display]) return true;
+      }
     }
     return false;
   }
@@ -19,6 +56,31 @@
     if (!known) return "unknown";
     var safe = String(type || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
     return safe || "unknown";
+  }
+
+  function unwrapNode(node) {
+    var parent = node.parentNode;
+    if (!parent) return;
+    while (node.firstChild) parent.insertBefore(node.firstChild, node);
+    parent.removeChild(node);
+  }
+
+  function unwrapRoot(scope) {
+    if (!scope) return;
+    Array.prototype.forEach.call(scope.querySelectorAll(".ocs-message-tools"), function (tools) {
+      tools.remove();
+    });
+    var sections = scope.querySelectorAll(".ocs-section");
+    for (var i = sections.length - 1; i >= 0; i--) unwrapNode(sections[i]);
+    Array.prototype.forEach.call(scope.querySelectorAll(".ocs-section-body"), unwrapNode);
+    Array.prototype.forEach.call(scope.querySelectorAll(".ocs-section-header"), function (header) {
+      Array.prototype.forEach.call(header.querySelectorAll(".ocs-collapse-btn, .ocs-copy-btn"), function (button) {
+        button.remove();
+      });
+      var parent = header.parentNode;
+      if (!parent) return;
+      parent.replaceChild(document.createTextNode(header.textContent || ""), header);
+    });
   }
 
   function highlightHeaders(scope, normalizeLegacy) {
@@ -33,13 +95,13 @@
       var hasMarker = node.textContent.indexOf(marker) !== -1;
       var hasLegacy = normalizeLegacy && /(^|\n)[\u00D7\u2A3B](?=[A-Za-z])/.test(node.textContent);
       if (!hasMarker && !hasLegacy) continue;
-      if (node.parentElement && node.parentElement.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, .ocs-section-header, .ocs-message-tools, textarea, input")) {
-        continue;
-      }
+      if (skipTextNode(node, scope)) continue;
       nodes.push(node);
     }
 
-    nodes.forEach(function (textNode) {
+    var starts = nodes.map(nodeStartsLine);
+
+    nodes.forEach(function (textNode, index) {
       var parent = textNode.parentElement;
       if (!parent || (parent.closest && parent.closest(".ocs-section-header"))) return;
       var text = textNode.textContent;
@@ -52,7 +114,7 @@
       if (text.indexOf(marker) === -1) return;
       var parts = text.split(new RegExp("(" + marker + "[^\\n]*)", "g"));
       if (parts.length < 2) return;
-      var atStart = nodeStartsLine(textNode);
+      var atStart = starts[index];
       var fragment = document.createDocumentFragment();
       var did = false;
       var cursor = 0;
@@ -256,6 +318,8 @@
     setCollapsed: setCollapsed,
     applyNest: applyNest,
     sectionFromDom: sectionFromDom,
-    sectionsOf: sectionsOf
+    sectionsOf: sectionsOf,
+    unwrapRoot: unwrapRoot,
+    cssType: cssType
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

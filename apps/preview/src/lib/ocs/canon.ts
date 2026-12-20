@@ -40,7 +40,7 @@ export const LEGACY_HEADER_RE = /^[\u00D7\u2A3B](?=[A-Za-z])/;
 export const HEADER_RE =
   /^\u2AFB([A-Za-z][\w-]*)(?:\/([A-Za-z][\w.-]*(?:\/[A-Za-z][\w.-]*)*))?(?::\s*(.*))?$/;
 
-export function isKnownType(type: string): boolean {
-  const t = type.toLowerCase();
+export function isKnownType(type: string | null | undefined): boolean {
+  const t = String(type || "").toLowerCase();
   return KNOWN_TYPES.has(t) || /^x-t\d+$/.test(t);
 }

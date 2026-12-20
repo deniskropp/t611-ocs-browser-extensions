@@ -85,6 +85,20 @@ export function probeAttributes(id: SiteId): Record<string, string> {
   }
 }
 
+export function isEditableElement(el: Element | null): boolean {
+  if (!el || !el.hasAttribute("contenteditable")) return false;
+  return el.getAttribute("contenteditable") !== "false";
+}
+
+export function closestEditable(el: Element | null): Element | null {
+  let node: Element | null = el;
+  while (node) {
+    if (isEditableElement(node)) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
 export type MessageHit = { selector: string };
 
 /**
@@ -109,7 +123,7 @@ export function findMessageRoots(
       if (!el.textContent?.includes(marker)) continue;
       if (el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast")) continue;
       if (el.closest("textarea, input, select, form")) continue;
-      const editable = el.closest("[contenteditable='true']");
+      const editable = closestEditable(el);
       if (editable && editable !== el) continue;
       selectorByElement.set(el, selector);
     }

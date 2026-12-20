@@ -1,5 +1,11 @@
 # Specification changelog
 
+## 0.4.0-draft — 2026-12-20
+
+- Hardening: streaming re-render unwraps injected section markup before highlighting again (D-2, D-16). `html.ocs-display-off` neutralises `.ocs-section` layout.
+- Display contract alignment: highlighter skips `select`, `form`, and nested `contenteditable` (D-4); outline classes use `cssType` (D-6); shortcuts match `event.code` and treat bare/`plaintext-only` `contenteditable` as typing targets (D-14).
+- Light-host type accents are calibrated for WCAG AA on `#ffffff` (D-19). t333 canon unchanged: only U+2AFB opens a section.
+
 ## 0.4.0-draft — 2026-12-19
 
 - G-11 now accepts multi-level scopes (`⫻type/scope/sub:value`). `scope` is the `/`-joined path. Sections stay flat; display nest depth is derived from same-type prefixes (P-3, ADR 0001).

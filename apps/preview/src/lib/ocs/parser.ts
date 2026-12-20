@@ -41,15 +41,16 @@ type OpenSection = ParsedHeader & {
   lineEnd: number;
 };
 
-export function parseHeaderLine(line: string): ParsedHeader | null {
-  const match = line.match(HEADER_RE);
+export function parseHeaderLine(line: string | null | undefined): ParsedHeader | null {
+  const source = String(line);
+  const match = source.match(HEADER_RE);
   if (!match) return null;
   const type = match[1].toLowerCase();
   return {
     type,
     scope: match[2] ?? "",
     value: (match[3] ?? "").trim(),
-    header: line,
+    header: source,
     known: isKnownType(type),
   };
 }
@@ -143,11 +144,11 @@ function finish(section: OpenSection): OcsSection {
  * Sections stay flat; nesting is derived from scope paths.
  */
 export function parseOcsMessage(
-  text: string,
+  text: string | null | undefined,
   opts?: { normalizeLegacy?: boolean },
 ): ParseResult {
   const normalize = opts?.normalizeLegacy === true;
-  let source = text ?? "";
+  let source = text == null ? "" : String(text);
   if (source.charCodeAt(0) === 0xfeff) source = source.slice(1);
   const lines = source.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
 

@@ -10,5 +10,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/preview/package-lock.json
       - run: node specification/tools/run-vectors.mjs
+      - name: Preview tests
+        working-directory: apps/preview
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+          npm run build
+      - name: Chrome extension syntax
+        run: |
+          node --check extensions/chrome/src/background.js
+          node --check extensions/chrome/src/shared/defaults.js
+          node --check extensions/chrome/src/content/parser.js
+          node --check extensions/chrome/src/content/export.js
+          node --check extensions/chrome/src/content/adapters.js
+          node --check extensions/chrome/src/content/highlighter.js
+          node --check extensions/chrome/src/content/overlay.js
+          node --check extensions/chrome/src/content/content.js
+          node --check extensions/chrome/src/popup/popup.js
+          node -e "JSON.parse(require('fs').readFileSync('extensions/chrome/manifest.json','utf8'))"
