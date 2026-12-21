@@ -6,14 +6,14 @@ Phase 3 implemented three of these in code and recorded ADRs. Formal ratificatio
 
 | ID | Topic | Proposal | Impact | Status |
 |---|---|---|---|---|
-| **P-1** | Code fences | Lines inside ```` ``` ```` / `~~~` fences (text) and `<pre>`/`<code>` (DOM) are never headers. Lets users quote OCS examples without them being parsed. | MAJOR (changes `fence-unaware` vector) | open · keep shipped behaviour |
-| **P-2** | Split headers | In the DOM, reconstruct the header line from the full line's text across inline elements (`<strong>`, `<code>`, `<a>`) before matching, then wrap the covering range. | C2 only; no vector change | open · L-1 stays a known limitation |
-| **P-3** | Nesting | Allow `⫻type/scope/sub:value` (multi-level scope, `scope` keeps the `/`-joined path) and derive outline depth from scope depth. Roadmap Phase 3 "nested sections". | Was MINOR in this table; adding vectors a 0.3 parser fails is MAJOR under spec versioning | implemented in v0.3.0 / spec 0.4.0-draft · ADR 0001 · needs ratification |
-| **P-4** | Escape lint | Count literal `\u2afb` at line start as `escapedMarker` (new counter) so the UI can warn; t333 SPEC §2 already forbids it. | MINOR (new optional field) | open · treated as prose silently |
-| **P-5** | Legacy discovery | When `normalizeLegacy` is on, adapters also pre-filter on `×`/`⨻` at line start (A-5) so legacy-only messages are found. | C2 only | open · legacy-only messages are not rendered |
-| **P-6** | Section ids | Give each section a stable id `ocs-<msgIndex>-<sectionIndex>-<type>` for deep links, copy-section and bookmarks. | MINOR | implemented in v0.3.0 · ADR 0002 · needs ratification |
-| **P-7** | Fold state | Persist manual fold state per message (keyed by a hash of the header list) in `chrome.storage.session`. | MINOR (new setting) | open · fold state lost on re-render |
-| **P-8** | Overlay mode | Optional overlay that re-renders the message from `ParseResult` instead of mutating host DOM, for hosts where D-2 restoration fights the framework. | new C2 profile | implemented in v0.3.0 as opt-in `overlayEnabled` · ADR 0003 · needs ratification |
+| **P-1** | Code fences | Lines inside ```` ``` ```` / `~~~` fences (text) and `<pre>`/`<code>` (DOM) are never headers. Lets users quote OCS examples without them being parsed. | MAJOR (changes `fence-unaware` vector) | accepted · spec 1.0.0-draft · ADR 0004 |
+| **P-2** | Split headers | In the DOM, reconstruct the header line from the full line's text across inline elements (`<strong>`, `<code>`, `<a>`) before matching, then wrap the covering range. | C2 only; no vector change | accepted · ADR 0007 |
+| **P-3** | Nesting | Allow `⫻type/scope/sub:value` (multi-level scope, `scope` keeps the `/`-joined path) and derive outline depth from scope depth. Roadmap Phase 3 "nested sections". | Was MINOR in this table; adding vectors a 0.3 parser fails is MAJOR under spec versioning | ratified as shipped · ADR 0001 |
+| **P-4** | Escape lint | Count literal `\u2afb` at line start as `escapedMarker` (new counter) so the UI can warn; t333 SPEC §2 already forbids it. | MINOR (new optional field) | accepted · ADR 0005 |
+| **P-5** | Legacy discovery | When `normalizeLegacy` is on, adapters also pre-filter on `×`/`⨻` at line start (A-5) so legacy-only messages are found. | C2 only | accepted · ADR 0006 |
+| **P-6** | Section ids | Give each section a stable id `ocs-<msgIndex>-<sectionIndex>-<type>` for deep links, copy-section and bookmarks. | MINOR | ratified as shipped positional ids · ADR 0002 |
+| **P-7** | Fold state | Persist manual fold state per message (keyed by a hash of the header list) in `chrome.storage.session`. | MINOR (new setting) | accepted · ADR 0008 |
+| **P-8** | Overlay mode | Optional overlay that re-renders the message from `ParseResult` instead of mutating host DOM, for hosts where D-2 restoration fights the framework. | new C2 profile | ratified as shipped centered modal · ADR 0003 |
 | **P-9** | `x-t611` namespace | Ratify 06 as normative, starting with `fold` and `version`. | MINOR | open · proposed |
 
 Open questions:

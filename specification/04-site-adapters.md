@@ -17,14 +17,14 @@ type SiteAdapter = {
 
 - **A-1** Hostname is lower-cased and a trailing `.` removed. It matches a host entry `h` if it equals `h` or ends with `"." + h`.
 - **A-2** First adapter in table order wins. An unmatched host falls back to the first adapter's selectors and is always allowed by the per-site switch (only reachable if the manifest matches more hosts than the table).
-- **A-3** Every host in the table MUST be covered by `content_scripts.matches` and `host_permissions` in `manifest.json`, and vice versa. (Checked by the runner, see 07.)
+- **A-3** Every core host in the table MUST be covered by `content_scripts.matches` and `host_permissions` in `manifest.json`, and vice versa. Optional adapters MUST list `origins` covered by `optional_host_permissions`. The four flagship hosts stay static. (Checked by the runner, see 07.)
 
 ## 3. Root discovery
 
 `findMessageRoots(document, adapter)` returns the message roots to render:
 
 - **A-4** Run every selector; invalid selectors are skipped, never thrown.
-- **A-5** Keep only elements whose `textContent` contains `⫻` (cheap pre-filter; legacy-only messages are therefore not discovered — see P-5).
+- **A-5** Keep only elements whose `textContent` contains `⫻`. When `normalizeLegacy` is on, also keep elements whose text has `×` or `⨻` at the start of a line followed by an ASCII letter (P-5).
 - **A-6** Exclude elements inside the outline UI, inside `textarea, input, select, form`, or inside a `contenteditable` ancestor other than the element itself (the composer).
 - **A-7** **Innermost wins:** drop any candidate that contains another candidate. This keeps a turn wrapper and its markdown body from both being rendered.
 

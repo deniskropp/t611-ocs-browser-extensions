@@ -1,5 +1,16 @@
 # Specification changelog
 
+## 1.0.0-draft — 2026-12-21
+
+- P-1 accepted: CommonMark fences and DOM `pre`/`code` never open a section. `fence-unaware` flipped to `fence-aware`. Added `tilde-fence`, `nested-fence`, and `unclosed-fence`. A 0.4 parser fails these vectors, so this is a MAJOR spec bump.
+- P-4 accepted: `escapedMarker` counts literal `\u2afb` / `\u2AFB` at line start.
+- P-5 accepted: with `normalizeLegacy`, adapters also discover legacy-only messages.
+- P-3, P-6, and P-8 ratified as shipped (ADRs 0001–0003).
+- P-2 accepted: split inline headers are reconstructed before matching (ADR 0007).
+- P-7 accepted: fold state persists in `chrome.storage.session` (ADR 0008).
+- Added KickLang emission rules in 09 for `⫻x-t611/export:kl`.
+- t333 canon unchanged: only U+2AFB opens a section.
+
 ## 0.4.0-draft — 2026-12-20
 
 - Hardening: streaming re-render unwraps injected section markup before highlighting again (D-2, D-16). `html.ocs-display-off` neutralises `.ocs-section` layout.

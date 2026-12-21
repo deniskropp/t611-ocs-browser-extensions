@@ -13,8 +13,16 @@
     showUnknown: false,
     theme: "ocs",
     overlayEnabled: false,
-    sites: { grok: true, chatgpt: true, claude: true, gemini: true },
-    siteCss: { grok: "", chatgpt: "", claude: "", gemini: "" }
+    sites: {
+      grok: true, chatgpt: true, claude: true, gemini: true,
+      deepseek: false, openwebui: false, librechat: false,
+      perplexity: false, mistral: false, typingmind: false
+    },
+    siteCss: {
+      grok: "", chatgpt: "", claude: "", gemini: "",
+      deepseek: "", openwebui: "", librechat: "",
+      perplexity: "", mistral: "", typingmind: ""
+    }
   };
   var themeIds = globalThis.OCS_THEME_IDS || { ocs: true, mono: true, "high-contrast": true, host: true };
 
@@ -188,6 +196,8 @@
     var stamp = globalThis.ocsExport.stamp();
     if (format === "md") {
       globalThis.ocsExport.download("ocs-message-" + stamp + ".md", globalThis.ocsExport.toMarkdown(parsed), "text/markdown;charset=utf-8");
+    } else if (format === "kl") {
+      globalThis.ocsExport.download("ocs-message-" + stamp + ".kl", globalThis.ocsExport.toKickLang(parsed), "text/plain;charset=utf-8");
     } else {
       globalThis.ocsExport.download("ocs-message-" + stamp + ".txt", globalThis.ocsExport.toPlain(parsed), "text/plain;charset=utf-8");
     }
@@ -228,6 +238,7 @@
     add("Copy", "Copy structured message", function () { copyMessage(el); });
     add("MD", "Export Markdown", function () { exportMessage(el, "md"); });
     add("TXT", "Export plain text", function () { exportMessage(el, "txt"); });
+    add("KL", "Export KickLang", function () { exportMessage(el, "kl"); });
     if (settings.overlayEnabled) {
       add("OCS mode", "Open OCS mode overlay", function () { openOverlay(el); });
     }
@@ -263,6 +274,7 @@
       '<button type="button" class="ocs-outline-action" data-ocs-outline-copy>Copy</button>' +
       '<button type="button" class="ocs-outline-action" data-ocs-outline-md>MD</button>' +
       '<button type="button" class="ocs-outline-action" data-ocs-outline-txt>TXT</button>' +
+      '<button type="button" class="ocs-outline-action" data-ocs-outline-kl>KL</button>' +
       '<button type="button" class="ocs-outline-action" data-ocs-outline-overlay>OCS mode</button>' +
       "</div>" +
       '<div class="ocs-outline-list"></div>';
@@ -283,6 +295,10 @@
     outlinePanel.querySelector("[data-ocs-outline-txt]").addEventListener("click", function () {
       var root = activeRoot();
       if (root) exportMessage(root, "txt");
+    });
+    outlinePanel.querySelector("[data-ocs-outline-kl]").addEventListener("click", function () {
+      var root = activeRoot();
+      if (root) exportMessage(root, "kl");
     });
     outlinePanel.querySelector("[data-ocs-outline-overlay]").addEventListener("click", function () {
       var root = activeRoot();
@@ -358,6 +374,62 @@
     return !!el.querySelector(".ocs-section, .ocs-section-header, .ocs-message-tools");
   }
 
+  function foldKey(el) {
+    var parsed = parsedFor(el);
+    var raw = parsed.sections.map(function (section) { return section.header; }).join("\n");
+    var hash = 5381;
+    for (var i = 0; i < raw.length; i++) hash = ((hash << 5) + hash) + raw.charCodeAt(i);
+    return "ocs-fold-" + (hash >>> 0).toString(16);
+  }
+
+  function sessionStore() {
+    return chrome.storage && chrome.storage.session ? chrome.storage.session : null;
+  }
+
+  function saveFolds(el) {
+    var store = sessionStore();
+    if (!store || !el) return;
+    var folded = [];
+    Array.prototype.forEach.call(el.querySelectorAll(":scope .ocs-section"), function (section, index) {
+      if (section.classList.contains("ocs-collapsed")) folded.push(index);
+    });
+    var payload = {};
+    payload[foldKey(el)] = folded;
+    store.set(payload);
+  }
+
+  function restoreFolds(el) {
+    var store = sessionStore();
+    if (!store || !el) return;
+    var key = foldKey(el);
+    store.get(key, function (stored) {
+      var folded = stored && stored[key];
+      if (!Array.isArray(folded) || !folded.length) return;
+      var sections = el.querySelectorAll(".ocs-section");
+      folded.forEach(function (index) {
+        if (sections[index]) globalThis.ocsHighlighter.setCollapsed(sections[index], true);
+      });
+    });
+  }
+
+  function indexMessage(el) {
+    if (!el || !chrome.runtime || !chrome.runtime.sendMessage) return;
+    var parsed = parsedFor(el);
+    chrome.runtime.sendMessage({
+      type: "ocs-index",
+      record: {
+        id: location.hostname + ":" + (el.dataset.ocsMsg || "0") + ":" + foldKey(el),
+        host: location.hostname,
+        path: location.pathname,
+        title: document.title || "",
+        headers: parsed.sections.map(function (section) {
+          return globalThis.ocsParser.sectionLabel(section);
+        }),
+        updated: Date.now()
+      }
+    });
+  }
+
   function processRoot(el, msgIndex) {
     var saved = originals.get(el);
     var ours = hasOurMarkup(el);
@@ -366,10 +438,12 @@
     originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
     globalThis.ocsHighlighter.highlightHeaders(el, settings.normalizeLegacy);
     globalThis.ocsHighlighter.sectionize(el, settings.collapseByDefault, { msgIndex: msgIndex });
+    restoreFolds(el);
     ensureTools(el);
     el.dataset.ocsProcessed = "true";
     el.dataset.ocsMsg = String(msgIndex);
     el.dataset.ocsStamp = el.textContent;
+    indexMessage(el);
   }
 
   function processMessages() {
@@ -380,7 +454,9 @@
     }
     var id = currentSiteId();
     var adapter = (id && globalThis.ocsAdapters.adapterById(id)) || globalThis.ocsAdapters.ADAPTERS[0];
-    var hits = globalThis.ocsAdapters.findMessageRoots(document, adapter);
+    var hits = globalThis.ocsAdapters.findMessageRoots(document, adapter, undefined, {
+      normalizeLegacy: settings.normalizeLegacy
+    });
     hits.forEach(function (hit, index) { processRoot(hit.el, index); });
     setTimeout(updateOutline, 40);
   }
@@ -500,6 +576,17 @@
       var section = current && current.closest(".ocs-section");
       if (!section) return;
       globalThis.ocsHighlighter.setCollapsed(section, event.code === "BracketLeft");
+      saveFolds(section.closest("[data-ocs-processed]"));
     }
   });
+
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!(target instanceof Element)) return;
+    var button = target.closest(".ocs-collapse-btn");
+    if (!button) return;
+    var section = button.closest(".ocs-section");
+    var rootEl = section && section.closest("[data-ocs-processed]");
+    if (rootEl) setTimeout(function () { saveFolds(rootEl); }, 0);
+  }, true);
 })();

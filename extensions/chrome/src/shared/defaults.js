@@ -11,8 +11,16 @@
     showUnknown: false,
     theme: "ocs",
     overlayEnabled: false,
-    sites: { grok: true, chatgpt: true, claude: true, gemini: true },
-    siteCss: { grok: "", chatgpt: "", claude: "", gemini: "" }
+    sites: {
+      grok: true, chatgpt: true, claude: true, gemini: true,
+      deepseek: false, openwebui: false, librechat: false,
+      perplexity: false, mistral: false, typingmind: false
+    },
+    siteCss: {
+      grok: "", chatgpt: "", claude: "", gemini: "",
+      deepseek: "", openwebui: "", librechat: "",
+      perplexity: "", mistral: "", typingmind: ""
+    }
   };
 
   root.OCS_THEMES = [

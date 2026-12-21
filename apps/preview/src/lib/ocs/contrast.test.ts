@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { contrastTable } from "./contrast.ts";
 
 const stylesPath = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -47,5 +48,12 @@ describe("light-host type contrast", () => {
       assert.ok(ratio >= 4.5, `${color} contrast ${ratio.toFixed(2)} on #ffffff`);
       assert.ok(contrast(color, "#f7f7f8") >= 4.5, `${color} contrast on #f7f7f8`);
     }
+  });
+
+  it("exposes a light and dark host contrast table with no AA failures", () => {
+    const rows = contrastTable();
+    assert.ok(rows.some((row) => row.host === "light"));
+    assert.ok(rows.some((row) => row.host === "dark"));
+    assert.equal(rows.every((row) => row.pass), true);
   });
 });

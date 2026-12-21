@@ -1,9 +1,9 @@
 # OCS Browser Extensions — Feature Roadmap
 
 **Project:** t611-ocs-browser-extensions  
-**Version:** 0.3.0 (canonical monorepo)  
+**Version:** 1.0.0 (canonical monorepo)  
 **Date:** 2026-12-21  
-**Status:** Phase 3 source is in `extensions/chrome/` (v0.3.0, PR #3). Hardening for the shipped display contract landed in PR #5. Leftover CSS/popup polish, icons, `PRIVACY.md`, and the zero-build packager are in the tree. Preview workbench is in `apps/preview/`. Spec is 0.4.0-draft. Next slice is proposal decisions, a permanent Firefox id, and the preview QA harness (v0.3.x / v0.4.0).
+**Status:** v1.0.0. Spec is 1.0.0-draft. P-1 through P-5 and P-7 are accepted. P-3, P-6, and P-8 are ratified as shipped. Preview QA harness, D-17 bench, clean Firefox `web-ext lint`, optional hosts, Chrome Side Panel plus IndexedDB index, VS Code parser, and KickLang export are in the tree. Firefox id is `ocs-display@deniskropp.github.io` (ADR 0009). Store upload is not part of this stamp.
 
 This revision reconciles the 2026-12-19 *Future Roadmaps Research* report (baselined on v0.2.0 / `ebea089`) against `main` after Phase 3 and the v0.3 hardening pass. Items the report listed as future work that PR #3 or PR #5 already shipped are marked done. Defects stay on the list only when they are still open in current source.
 
@@ -72,38 +72,33 @@ Checked against current `extensions/chrome/`, `apps/preview/`, and `.github/work
 - **Parser totality.** `parser.ts` / `canon.ts` coerce nullish input the same way `parser.js` does.
 - **CI parity.** `.github/workflows/spec.yml` runs Node 22, golden vectors, preview tests, typecheck, build, and extension syntax checks. `parser-parity.test.ts` checks every golden vector.
 
-### Hardening and distribution (v0.3.x / v0.4.0) — next
-Phase 3 features and the PR #5 contract fixes are in the tree. Leftover polish and local packaging are in the tree. Remaining work is proposal decisions, a permanent store identity, and the preview QA harness.
+### Hardening and distribution (v0.3.x / v0.4.0) — done in 1.0.0
+Phase 3 features and the PR #5 contract fixes are in the tree. Leftover polish, packaging, proposal decisions, store identity, and the preview QA harness landed for 1.0.0.
 
 #### Landed after PR #5
 - CSS type matching uses `[class*=" ocs-type-x-t"]`. Outline close, outline items, and the reopen button have `:focus-visible` rings. Extension CSS and outline jumps honour `prefers-reduced-motion`.
 - Popup readers follow S-3 (`typeof === "boolean"`) and S-4 (`chrome.storage.onChanged`).
 - Preview Gemini probe renders `<message-content>`.
-- `background.js` guards `importScripts`. `icons/` (16/48/128), `PRIVACY.md`, and `scripts/pack-extension.mjs` emit Chrome/Edge and Firefox zips. Firefox zips get `background.scripts` and `browser_specific_settings.gecko` with `data_collection_permissions.required = ["none"]`. The packager default gecko id is `ocs-display@t611.local` until a permanent store id is chosen.
+- `background.js` guards `importScripts`. `icons/` (16/48/128), `PRIVACY.md`, and `scripts/pack-extension.mjs` emit Chrome/Edge and Firefox zips. Firefox zips get `background.scripts` and `browser_specific_settings.gecko` with `data_collection_permissions.required = ["none"]`. The packager default gecko id is `ocs-display@deniskropp.github.io`.
 
-#### Still-open items
-- **D-17 (budget).** The 50×20 / &lt;16 ms target is still unmeasured. Preview is still a workbench, not a QA harness.
-- **P-5 / A-5.** `findMessageRoots` still pre-filters on U+2AFB only, so legacy-only messages are not discovered when `normalizeLegacy` is on.
-- **P-1 / P-4.** Parser stays fence-unaware. Literal `\u2afb` at line start is still silent prose.
-- **Store identity.** Permanent `gecko.id`, public privacy URL, and AMO / Chrome Web Store upload are still maintainer decisions. `web-ext lint` is not in CI yet.
-
-#### Remaining hardening deliverables
-- Ratify or reject **P-1** (code fences / `<pre>`/`<code>`), **P-4** (escape lint), and **P-5** (legacy discovery when `normalizeLegacy` is on).
-- Choose a permanent `gecko.id` and public privacy URL before a store upload.
-- Preview QA harness: P-1 / P-2 / streaming fixtures, light/dark host contrast table, D-17 timing, and a view that exercises the extension stylesheet.
+#### Landed for 1.0.0
+- **D-17.** Parse + nest of 50×20 is measured in `apps/preview/src/lib/ocs/bench.test.ts`. The preview QA harness also times a 50×20 DOM parse.
+- **Store identity.** Firefox id is `ocs-display@deniskropp.github.io`. Public privacy URL is the GitHub `PRIVACY.md`. `web-ext lint` is in CI. Store upload stays a separate maintainer action.
+- P-1, P-4, and P-5 are accepted (ADRs 0004–0006). Spec is 1.0.0-draft.
+- Preview QA harness includes fence, split, and streaming fixtures, a light/dark contrast table, D-17 timing, and an extension stylesheet view.
 
 Obsidian-flavoured Markdown, JSON-LD export, a standalone PWA reader, and GitHub Issue handoff were in the research Phase 3 export slice. They did not ship in v0.3.0. Basic Markdown and plain-text export did. The richer export targets can follow once P-4 / P-6 are ratified.
 
-### Phase 4 (v0.5–v1.0) — Scale surfaces
-The research report placed overlay, theme presets, and per-site CSS here. Those shipped in v0.3.0. Phase 4 keeps the items that are still ahead:
+### Phase 4 (v0.5–v1.0) — done in 1.0.0
+The research report placed overlay, theme presets, and per-site CSS here. Those shipped in v0.3.0. Phase 4 scale surfaces landed in 1.0.0:
 
-- **P-2** split inline headers (`L-1`): reconstruct the logical line across `<strong>`, `<code>`, and `<a>` before matching.
-- **P-7** session fold state in `chrome.storage.session`, keyed so folds survive re-render. Depends on the ratified P-6 id scheme.
-- Tiered `optional_host_permissions` for Tier 1–2 AI hosts (Open WebUI, LibreChat, DeepSeek, Perplexity, Mistral Le Chat, TypingMind). Keep the four flagship hosts as static `host_permissions`.
-- Chrome Side Panel plus an IndexedDB index for cross-tab / cross-session section lookup, bookmarks, and search.
-- VS Code extension (`integrations/vscode/`) sharing the C1 parser verified by `run-vectors.mjs`.
-- **`export:kl`** KickLang emission spec for `⫻x-t611/export:kl` before any KickLang export UI.
-- Overlay polish that v0.3.0 did not include: type filters, search/jump, fold-all, and a documented choice among the shipped centered modal, a side drawer, or the browser Side Panel.
+- **P-2** split inline headers (ADR 0007). L-1 is closed.
+- **P-7** session fold state (ADR 0008), keyed by a hash of the header list.
+- Optional hosts via `optional_host_permissions`: Open WebUI, LibreChat, DeepSeek, Perplexity, Mistral, TypingMind. The four flagship hosts stay static `host_permissions`.
+- Chrome Side Panel plus IndexedDB section index, with popup search.
+- VS Code extension (`integrations/vscode/`) shares the C1 parser and is checked by `run-vectors.mjs`.
+- **`export:kl`** spec in `specification/09-export-kl.md`, with KickLang download in the toolbar, outline, overlay, and preview.
+- Overlay polish: type filters, search, and fold-all. Overlay UX stays the ratified centered modal.
 
 ### Future / Beyond (v1.x+)
 - Safari Web Extensions (macOS / iOS), with a `storage.session` → `storage.local` fallback if needed.
@@ -117,11 +112,11 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
 ## 4. Technical Architecture (High-Level)
 
 - **Monorepo layout**
-  - `specification/` — living protocol and schema notes (0.4.0-draft)
-  - `extensions/chrome/` — Manifest V3 extension (v0.3.0)
+  - `specification/` — living protocol and schema notes (1.0.0-draft)
+  - `extensions/chrome/` — Manifest V3 extension (v1.0.0)
   - `apps/preview/` — testing / QA app
-  - `integrations/` — cross-platform adapters (placeholder)
-  - `docs/adr/` — decision records for Phase 3 proposals (0001–0003; P-3, P-6, P-8)
+  - `integrations/` — VS Code parser share and later adapters
+  - `docs/adr/` — decision records 0001–0009
 - **manifest.json** (Manifest V3) under `extensions/chrome/`
 - **Content scripts** — shared parser, export helpers, site adapters, highlighter + collapse + outline + overlay
 - **Popup** — settings, theme, overlay opt-in, per-site CSS
@@ -137,8 +132,8 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
 | 2 | Parser + Navigation polish | Collapse/expand, site adapters, settings persistence | Done (v0.2.0) |
 | 3 | Polish, monorepo & Multi-site | Theming presets, nested scopes, copy/export, overlay, site CSS. Preview workbench is in `apps/preview/`. Chrome source is in the tree. ADRs 0001–0003. Vectors 64/64. | Done (v0.3.0) |
 | 3.x | Display-contract hardening | D-2/D-4/D-6/D-14/D-16/D-19, parser totality, Node 22 CI, golden-vector parity for `parser.ts` | Done (PR #5) |
-| 3.x / 4.0 | Remaining polish and distribution | Leftover CSS/popup polish, icons, `PRIVACY.md`, and the Node packager are in the tree. Still open: P-1/P-4/P-5, permanent gecko id, preview QA harness | Next |
-| 4 | Scale surfaces | P-2 split headers, P-7 fold state, optional hosts, Side Panel + IndexedDB, VS Code, `export:kl` | Later (v0.5–v1.0) |
+| 3.x / 4.0 | Remaining polish and distribution | P-1/P-4/P-5, gecko id, privacy URL, QA harness, D-17, `web-ext lint` | Done (v1.0.0) |
+| 4 | Scale surfaces | P-2 split headers, P-7 fold state, optional hosts, Side Panel + IndexedDB, VS Code, `export:kl` | Done (v1.0.0) |
 | 5 | Ecosystem | Safari, custom site rules, optional Built-in AI, MCP Native Messaging, Playwright C2 | Later (v1.x+) |
 
 ## 6. Non-Functional Requirements
@@ -157,32 +152,28 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
 - Injected UI does not use Shadow DOM so type colour can inherit host text colour. Prefixed classes limit collisions.
 - Preferences stay in `chrome.storage.local`.
 - Character policy follows t333 canon: only U+2AFB opens a section.
-- Multi-level scopes are a display grammar extension (P-3). Sections stay flat; nest depth is derived. Implemented in v0.3.0 (ADR 0001); awaiting ratification.
+- Multi-level scopes are a display grammar extension (P-3). Sections stay flat; nest depth is derived. Implemented in v0.3.0 (ADR 0001) and ratified for 1.0.0.
 - Section ids are positional `ocs-<msgIndex>-<sectionIndex>-<type>` (P-6, ADR 0002); awaiting ratification.
 - Overlay mode is opt-in (P-8, ADR 0003). In-place rendering remains the default. Shipped UX is a centered modal; awaiting ratification.
 - Light-host type accents use a calibrated palette selected by `data-ocs-host` (D-19, PR #5).
 
-## 8. Open Maintainer Decisions
+## 8. Decisions recorded for 1.0.0
 
-These choices unblock the remaining hardening slice and Phase 4. Where PR #3 already shipped a provisional behaviour, that behaviour is the current default until a decision replaces it.
-
-1. **P-1 MAJOR spec bump.** Accept code-fence / `<pre>`/`<code>` exclusion and bump the spec (the `fence-unaware` vector flips)? Still open; shipped behaviour is fence-unaware.
-2. **P-6 id format.** Keep the shipped positional `ocs-<msgIndex>-<sectionIndex>-<type>`, or switch to content/header-hashed ids so bookmarks and P-7 fold state survive edits and streaming? ADR 0002 records the positional scheme as render-local.
-3. **Code-sharing and build strategy.** Keep zero-build vanilla JS plus a small Node packager for v0.3.x / v0.4.0, or adopt WXT later if shared TS modules or store publishing need it?
-4. **Permissions and storage (A-3, S-1, S-5).** Approve a core (four static hosts) vs optional (`optional_host_permissions` + `scripting`) split, SW-mediated `chrome.storage.session` for P-7, and whether opt-in `storage.sync` is desired?
-5. **Palette and overlay UX.** Dual calibrated dark + light palettes shipped in PR #5. For P-8, keep the shipped centered modal, or move to a side drawer or the browser Side Panel?
-6. **Store identity and expansion order.** Permanent `gecko.id`, icon branding, public privacy URL, and the first two optional hosts (research recommendation: Open WebUI + DeepSeek, or LibreChat + DeepSeek).
-7. **P-3 ratification.** Research recommended deferring multi-level scopes until t333 aligns. PR #3 implemented them (ADR 0001, spec 0.4.0-draft). Ratify the shipped nest rules, or revise them?
-8. **Cloud connectors and t333 boundaries.** Keep the core extension zero-network (N-3), with OAuth/MCP on an optional permission tier or native companion? Keep `known` type-only (Q-1), move the type registry toward t333 (Q-2), and scope P-9 to `fold` + `version` first (defining or dropping `export:kl`)?
-9. **P-4 and P-5.** Accept escape lint (`escapedMarker`) and legacy discovery (`×` / `⨻` pre-filter when `normalizeLegacy` is on)? Both are still open; legacy-only messages are not discovered today (A-5).
+1. **P-1** accepted. Fences and `pre`/`code` never open a section (ADR 0004). Spec is 1.0.0-draft.
+2. **P-6** ratified as shipped positional ids (ADR 0002).
+3. Zero-build vanilla JS plus the Node packager stays the 1.0.0 build strategy.
+4. Four flagship hosts stay static. Optional hosts use `optional_host_permissions` and `scripting`. Fold state uses `chrome.storage.session`. `storage.sync` stays off.
+5. Dual palettes stay. Overlay stays the centered modal, with search, type filters, and fold-all.
+6. Firefox id is `ocs-display@deniskropp.github.io`. Privacy URL is the GitHub `PRIVACY.md`. Optional hosts include Open WebUI, LibreChat, DeepSeek, Perplexity, Mistral, and TypingMind.
+7. **P-3** ratified as shipped nest rules (ADR 0001).
+8. Core display stays zero-network. `known` stays type-only. `export:kl` is specified and downloadable. P-9 `fold`/`version` directives stay proposed.
+9. **P-4** and **P-5** accepted (ADRs 0005–0006).
 
 ## 9. Next Immediate Actions
 
-1. Ratify or reject P-1, P-4, and P-5, and ratify or revise the Phase 3 implementations of P-3, P-6, and P-8 (`docs/adr/0001`–`0003`).
-2. Choose a permanent `gecko.id` and public privacy URL before a store upload. Local zips: `node scripts/pack-extension.mjs`.
-3. Run `node specification/tools/run-vectors.mjs` after any parser change. Spec is 0.4.0-draft. Current result on `main`: 64/64.
-4. Preview QA harness: streaming fixtures, host contrast table, D-17 timing.
-5. Phase 4 after that: P-2, P-7, optional hosts, Side Panel index, VS Code, `export:kl`.
+1. Run `node specification/tools/run-vectors.mjs` after any parser change. Spec is 1.0.0-draft. Current result: 76/76.
+2. Local zips: `node scripts/pack-extension.mjs`. Firefox lint: `node scripts/lint-extension.mjs`.
+3. Store upload, Safari, custom site rules, Built-in AI, and MCP stay on the v1.x list.
 
 Chrome source migration landed 2026-12-05 from `deniskropp/t611` at `8434c41`. `parser.js` was already that file and was left in place. The preview workbench landed the same day from t611-app `d59fdf9`. Phase 3 landed 2026-12-19 in this monorepo (PR #3, merge `cffaa74`). Display-contract hardening landed 2026-12-20 (PR #5, `0da3ad7`). This roadmap was reconciled against that `main` on 2026-12-21.
 

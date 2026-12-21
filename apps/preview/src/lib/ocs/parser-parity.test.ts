@@ -49,7 +49,7 @@ describe("extension parser parity", () => {
 
   it("matches every golden vector in parser.vectors.json", () => {
     const suite = JSON.parse(fs.readFileSync(vectorsPath, "utf8")) as VectorFile;
-    assert.ok(suite.vectors.length >= 20, "expected the full golden vector suite");
+    assert.ok(suite.vectors.length >= 24, "expected the full golden vector suite");
     const parser = loadExtensionParser();
     for (const vector of suite.vectors) {
       const fromTs = parseOcsMessage(vector.input, vector.options);

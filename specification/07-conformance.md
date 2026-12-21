@@ -27,7 +27,8 @@ Coverage map:
 | G-17 | `extension-namespace` |
 | G-21…G-23 | `legacy-strict`, `legacy-normalized`, `legacy-space`, `nested-legacy-normalized` |
 | I-1…I-3 | `empty-bodies`, `trailing-blank-lines` |
-| L-2 / P-1 | `fence-unaware` (documents shipped behaviour; flips if P-1 is accepted) |
+| G-3 / P-4 | `escaped-marker` |
+| G-24…G-27 / P-1 | `fence-aware`, `tilde-fence`, `nested-fence`, `unclosed-fence` |
 
 ## 3. Runner
 

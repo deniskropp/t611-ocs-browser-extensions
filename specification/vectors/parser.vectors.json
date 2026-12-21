@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/vectors.schema.json",
   "canon": "2.4.0-draft",
-  "spec": "0.4.0-draft",
+  "spec": "1.0.0-draft",
   "vectors": [
     {
       "id": "basic-sections",
@@ -35,7 +35,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -49,7 +50,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -104,7 +106,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -129,7 +132,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -184,7 +188,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -219,7 +224,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -244,7 +250,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -269,7 +276,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 6,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -294,7 +302,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -319,7 +328,8 @@
         "legacyIgnored": 2,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -366,7 +376,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 2,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -393,7 +404,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -428,7 +440,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -463,7 +476,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -488,7 +502,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -502,31 +517,22 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
-      "id": "fence-unaware",
-      "description": "Parser is fence-unaware (see P-1): a marker line inside a code fence opens a section.",
+      "id": "fence-aware",
+      "description": "Parser is fence-aware (P-1): a marker line inside a code fence stays prose.",
       "input": "```\n⫻data:in-fence\n```",
       "options": {},
       "expected": {
-        "preamble": "```",
-        "sections": [
-          {
-            "type": "data",
-            "scope": "",
-            "value": "in-fence",
-            "header": "⫻data:in-fence",
-            "body": "```",
-            "lineStart": 2,
-            "lineEnd": 3,
-            "known": true
-          }
-        ],
+        "preamble": "```\n⫻data:in-fence\n```",
+        "sections": [],
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
+        "escapedMarker": 0,
         "canon": "2.4.0-draft"
       }
     },
@@ -612,7 +618,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 0,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -637,7 +644,8 @@
         "legacyIgnored": 0,
         "legacyNormalized": 0,
         "malformed": 2,
-        "canon": "2.4.0-draft"
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
       }
     },
     {
@@ -674,6 +682,100 @@
         "legacyIgnored": 0,
         "legacyNormalized": 1,
         "malformed": 0,
+        "canon": "2.4.0-draft",
+        "escapedMarker": 0
+      }
+    },
+    {
+      "id": "tilde-fence",
+      "description": "Tilde fences also hide marker lines (P-1).",
+      "input": "~~~\n⫻cmd:hidden\n~~~\n⫻data:shown\nbody",
+      "options": {},
+      "expected": {
+        "preamble": "~~~\n⫻cmd:hidden\n~~~",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "",
+            "value": "shown",
+            "header": "⫻data:shown",
+            "body": "body",
+            "lineStart": 4,
+            "lineEnd": 5,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "escapedMarker": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "nested-fence",
+      "description": "A shorter or different fence marker does not close an open fence.",
+      "input": "````\n```\n⫻data:still-fenced\n```\n````\n⫻plan:after\nok",
+      "options": {},
+      "expected": {
+        "preamble": "````\n```\n⫻data:still-fenced\n```\n````",
+        "sections": [
+          {
+            "type": "plan",
+            "scope": "",
+            "value": "after",
+            "header": "⫻plan:after",
+            "body": "ok",
+            "lineStart": 6,
+            "lineEnd": 7,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "escapedMarker": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "unclosed-fence",
+      "description": "An unclosed fence keeps later marker lines as prose until EOF.",
+      "input": "```\n⫻data:hidden\n⫻cmd:also-hidden",
+      "options": {},
+      "expected": {
+        "preamble": "```\n⫻data:hidden\n⫻cmd:also-hidden",
+        "sections": [],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "escapedMarker": 0,
+        "canon": "2.4.0-draft"
+      }
+    },
+    {
+      "id": "escaped-marker",
+      "description": "Literal \\u2afb at line start is prose and increments escapedMarker (P-4).",
+      "input": "\\u2afbdata:quoted\n\\u2AFBcmd:also\n⫻data:real\nbody",
+      "options": {},
+      "expected": {
+        "preamble": "\\u2afbdata:quoted\n\\u2AFBcmd:also",
+        "sections": [
+          {
+            "type": "data",
+            "scope": "",
+            "value": "real",
+            "header": "⫻data:real",
+            "body": "body",
+            "lineStart": 3,
+            "lineEnd": 4,
+            "known": true
+          }
+        ],
+        "legacyIgnored": 0,
+        "legacyNormalized": 0,
+        "malformed": 0,
+        "escapedMarker": 2,
         "canon": "2.4.0-draft"
       }
     }

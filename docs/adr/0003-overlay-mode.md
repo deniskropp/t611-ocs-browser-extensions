@@ -1,6 +1,6 @@
 # ADR 0003 · OCS mode overlay
 
-**Status:** implemented in extension v0.3.0 · awaiting ratification  
+**Status:** ratified as shipped centered modal · kept for 1.0.0  
 **Proposal:** P-8  
 **Date:** 2026-12-19
 

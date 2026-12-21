@@ -1,4 +1,18 @@
-import { CANON_VERSION, HEADER_RE, LEGACY_HEADER_RE, MARKER, isKnownType } from "./canon.ts";
+import {
+  CANON_VERSION,
+  ESCAPED_MARKER_RE,
+  HEADER_RE,
+  LEGACY_HEADER_RE,
+  MARKER,
+  fenceClose,
+  fenceOpen,
+  fencedLineFlags,
+  isKnownType,
+  normalisedLines,
+  type Fence,
+} from "./canon.ts";
+
+export { fencedLineFlags };
 
 export type OcsSection = {
   type: string;
@@ -25,6 +39,7 @@ export type ParseResult = {
   legacyIgnored: number;
   legacyNormalized: number;
   malformed: number;
+  escapedMarker: number;
   canon: typeof CANON_VERSION;
 };
 
@@ -141,6 +156,7 @@ function finish(section: OpenSection): OcsSection {
  * A header is a full line whose first character is U+2AFB, then a type ident,
  * optional `/`-joined scope path, optional `:value`. No space is allowed after the marker.
  * Legacy sigils are ignored unless `normalizeLegacy` rewrites them first.
+ * Lines inside CommonMark fences are never headers (P-1).
  * Sections stay flat; nesting is derived from scope paths.
  */
 export function parseOcsMessage(
@@ -148,9 +164,7 @@ export function parseOcsMessage(
   opts?: { normalizeLegacy?: boolean },
 ): ParseResult {
   const normalize = opts?.normalizeLegacy === true;
-  let source = text == null ? "" : String(text);
-  if (source.charCodeAt(0) === 0xfeff) source = source.slice(1);
-  const lines = source.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+  const lines = normalisedLines(text);
 
   const sections: OcsSection[] = [];
   const preambleLines: string[] = [];
@@ -158,6 +172,8 @@ export function parseOcsMessage(
   let legacyIgnored = 0;
   let legacyNormalized = 0;
   let malformed = 0;
+  let escapedMarker = 0;
+  let fence: Fence | null = null;
 
   const flush = (lineEnd: number) => {
     if (!current) return;
@@ -167,7 +183,23 @@ export function parseOcsMessage(
   };
 
   for (let i = 0; i < lines.length; i++) {
-    const stored = lines[i].replace(/[ \t]+$/g, "");
+    const stored = lines[i];
+    if (ESCAPED_MARKER_RE.test(stored)) escapedMarker += 1;
+
+    if (fence) {
+      if (fenceClose(stored, fence)) fence = null;
+      if (current) current.bodyLines.push(stored);
+      else preambleLines.push(stored);
+      continue;
+    }
+    const opened = fenceOpen(stored);
+    if (opened) {
+      fence = opened;
+      if (current) current.bodyLines.push(stored);
+      else preambleLines.push(stored);
+      continue;
+    }
+
     let candidate = stored;
     if (LEGACY_HEADER_RE.test(candidate)) {
       if (normalize) {
@@ -206,6 +238,7 @@ export function parseOcsMessage(
     legacyIgnored,
     legacyNormalized,
     malformed,
+    escapedMarker,
     canon: CANON_VERSION,
   };
 }

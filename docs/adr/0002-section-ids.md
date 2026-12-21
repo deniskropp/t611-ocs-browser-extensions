@@ -1,6 +1,6 @@
 # ADR 0002 · Section ids
 
-**Status:** implemented in extension v0.3.0 · awaiting ratification  
+**Status:** ratified as shipped positional ids · kept for 1.0.0  
 **Proposal:** P-6  
 **Date:** 2026-12-19
 

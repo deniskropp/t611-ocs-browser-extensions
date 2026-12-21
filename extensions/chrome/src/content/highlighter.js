@@ -32,7 +32,7 @@
     if (parent.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, .ocs-section-header, .ocs-message-tools, .ocs-copy-btn, .ocs-collapse-btn")) {
       return true;
     }
-    if (parent.closest("textarea, input, select, form")) return true;
+    if (parent.closest("textarea, input, select, form, pre, code")) return true;
     var editable = closestEditable(parent);
     if (editable && editable !== scope) return true;
     return false;
@@ -83,8 +83,135 @@
     });
   }
 
+  function lineBoundary(node) {
+    if (!node) return true;
+    if (node.nodeName === "BR") return true;
+    if (node.nodeType === 1 && BLOCK_TAGS[node.nodeName]) return true;
+    return false;
+  }
+
+  function collectLogicalLine(startNode) {
+    var text = "";
+    var pieces = [];
+    var node = startNode;
+    while (node) {
+      if (node.nodeType === 3) {
+        var value = node.textContent || "";
+        var nl = value.indexOf("\n");
+        if (nl !== -1) {
+          pieces.push({ node: node, start: 0, end: nl });
+          text += value.slice(0, nl);
+          break;
+        }
+        pieces.push({ node: node, start: 0, end: value.length });
+        text += value;
+      } else if (lineBoundary(node) && node !== startNode) {
+        break;
+      } else if (node.nodeType === 1) {
+        var inner = node.textContent || "";
+        var innerNl = inner.indexOf("\n");
+        pieces.push({ node: node, start: 0, end: inner.length, whole: true });
+        text += innerNl === -1 ? inner : inner.slice(0, innerNl);
+        if (innerNl !== -1) break;
+      }
+      var next = node.nextSibling;
+      if (!next) {
+        var parent = node.parentNode;
+        while (parent && parent !== startNode.parentNode && !next) {
+          if (parent.nodeType === 1 && BLOCK_TAGS[parent.nodeName]) break;
+          next = parent.nextSibling;
+          parent = parent.parentNode;
+        }
+      }
+      if (next && lineBoundary(next)) break;
+      node = next;
+    }
+    return { text: text, pieces: pieces };
+  }
+
+  function wrapLogicalHeader(startNode, headerText, header) {
+    var span = document.createElement("span");
+    span.className = "ocs-section-header ocs-type-" + cssType(header.type, header.known);
+    span.dataset.ocsType = header.type;
+    span.dataset.ocsScope = header.scope;
+    span.dataset.ocsValue = header.value;
+    span.dataset.ocsKnown = header.known ? "true" : "false";
+    span.dataset.ocsDepth = String(root.ocsParser.scopeDepth(header.scope));
+    span.title = header.known ? "OCS · " + header.type : "OCS · unknown type";
+    span.textContent = headerText;
+    var parent = startNode.parentNode;
+    if (!parent) return false;
+    var range = document.createRange();
+    range.setStart(startNode, 0);
+    var remaining = headerText.length;
+    var node = startNode;
+    var endNode = startNode;
+    var endOffset = 0;
+    while (node && remaining > 0) {
+      if (node.nodeType === 3) {
+        var take = Math.min(remaining, (node.textContent || "").length);
+        remaining -= take;
+        endNode = node;
+        endOffset = take;
+        if (remaining === 0) break;
+      } else if (node.nodeType === 1) {
+        var len = (node.textContent || "").length;
+        if (len >= remaining) {
+          remaining = 0;
+          endNode = node;
+          endOffset = node.childNodes.length;
+          break;
+        }
+        remaining -= len;
+        endNode = node;
+        endOffset = node.childNodes.length;
+      }
+      node = node.nextSibling;
+    }
+    try {
+      range.setEnd(endNode, endOffset);
+      range.deleteContents();
+      range.insertNode(span);
+      return true;
+    } catch (err) {
+      if (startNode.nodeType === 3 && (startNode.textContent || "").indexOf(headerText) === 0) {
+        var rest = startNode.textContent.slice(headerText.length);
+        parent.insertBefore(span, startNode);
+        startNode.textContent = rest;
+        if (!rest) parent.removeChild(startNode);
+        return true;
+      }
+      return false;
+    }
+  }
+
+  function highlightSplitHeaders(scope, normalizeLegacy) {
+    var marker = (root.ocsParser && root.ocsParser.MARKER) || "\u2AFB";
+    var legacyRe = /^[\u00D7\u2A3B](?=[A-Za-z])/;
+    var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    var starts = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent || skipTextNode(node, scope) || !nodeStartsLine(node)) continue;
+      starts.push(node);
+    }
+    starts.forEach(function (textNode) {
+      if (!textNode.parentNode) return;
+      if ((textNode.textContent || "").indexOf("\n") !== -1) return;
+      var logical = collectLogicalLine(textNode).text;
+      if (normalizeLegacy && legacyRe.test(logical)) logical = marker + logical.slice(1);
+      var trimmed = logical.replace(/[ \t]+$/g, "");
+      if (trimmed.charAt(0) !== marker) return;
+      if ((textNode.textContent || "").replace(/[ \t]+$/g, "") === trimmed) return;
+      var header = root.ocsParser && root.ocsParser.parseHeaderLine(trimmed);
+      if (!header) return;
+      wrapLogicalHeader(textNode, trimmed, header);
+    });
+  }
+
   function highlightHeaders(scope, normalizeLegacy) {
     if (!scope) return;
+    highlightSplitHeaders(scope, normalizeLegacy);
     var marker = (root.ocsParser && root.ocsParser.MARKER) || "\u2AFB";
     var legacyRe = /^[\u00D7\u2A3B](?=[A-Za-z])/;
     var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);

@@ -26,6 +26,7 @@ type ParseResult = {
   legacyIgnored: number;     // G-21
   legacyNormalized: number;  // G-22
   malformed: number;         // G-8
+  escapedMarker: number;     // G-3 / P-4
   canon: string;             // t333 canon version the parser implements
 };
 
@@ -50,9 +51,9 @@ A conforming result MUST satisfy, for sections `s[0..n-1]` over an input of `L` 
 - **I-3** `s[n-1].lineEnd = L`.
 - **I-4** If `n > 0`, the preamble covers exactly lines `1 … s[0].lineStart − 1`.
 - **I-5** `parseHeaderLine(s[i].header)` returns the same `type`, `scope`, `value`.
-- **I-6** No line of `s[i].body` or of the preamble is a header under the same options (after G-22 when `normalizeLegacy` is on).
+- **I-6** No line of `s[i].body` or of the preamble is a header under the same options (after G-22 when `normalizeLegacy` is on), except a header-looking line that sits inside a fenced code block (G-24…G-27).
 - **I-7** `s[i].known === isKnownType(s[i].type)`.
-- **I-8** Counters are non-negative integers; when `normalizeLegacy` is false, `legacyNormalized = 0`, and when true, `legacyIgnored = 0`.
+- **I-8** Counters are non-negative integers; when `normalizeLegacy` is false, `legacyNormalized = 0`, and when true, `legacyIgnored = 0`. `escapedMarker` counts lines whose first text is the literal escape `\u2afb` / `\u2AFB`.
 
 Note on I-1 and blank lines: `lineEnd` covers trailing blank lines even though `body` trims them. Renderers that map line ranges back to source (export, copy-section) MUST use `lineStart…lineEnd`, not `body.split("\n").length`.
 

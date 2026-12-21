@@ -11,14 +11,17 @@ OCS/Display (`extensions/chrome`) reads chat text only inside the page you alrea
 ## What the extension does not do
 
 - It does not send chat text, settings, or analytics to a server.
-- It does not request a network host beyond the four chat sites in the manifest: Grok, ChatGPT, Claude, and Gemini.
-- It requests only the `storage` permission plus those host permissions.
+- It does not request a network host beyond the four flagship chat sites unless the user grants an optional host.
+- It requests `storage`, `sidePanel`, and `scripting`, plus the four flagship host permissions. Optional hosts stay off until the user grants them.
 
 ## Permissions
 
 | Permission | Why |
 |---|---|
 | `storage` | Remember display settings on this browser profile |
+| `sidePanel` | Show the local section index |
+| `scripting` | Register the content script on optional hosts after the user grants them |
 | Host access to the four chat sites | Run the content script on those pages |
+| Optional host access | Run the content script on DeepSeek, Perplexity, Mistral, TypingMind, or local Open WebUI / LibreChat after a grant |
 
-This statement covers the unpacked and packaged extension. A public store listing can point at this file once the repository URL is published.
+This statement covers the unpacked and packaged extension. The public privacy URL is [PRIVACY.md](https://github.com/deniskropp/t611-ocs-browser-extensions/blob/main/PRIVACY.md).

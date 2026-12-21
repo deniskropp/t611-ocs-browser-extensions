@@ -8,7 +8,7 @@
 <body>
   <header>
     <h1>OCS/Display</h1>
-    <span>0.3.0</span>
+    <span>1.0.0</span>
   </header>
   <label class="row"><input type="checkbox" id="enabled"> Highlight sections</label>
   <label class="row"><input type="checkbox" id="outlineOpen"> Outline open</label>
@@ -30,6 +30,13 @@
   <label class="row"><input type="checkbox" data-site="chatgpt"> ChatGPT</label>
   <label class="row"><input type="checkbox" data-site="claude"> Claude</label>
   <label class="row"><input type="checkbox" data-site="gemini"> Gemini</label>
+  <p class="sites">Optional sites</p>
+  <label class="row"><input type="checkbox" data-site="deepseek" data-optional="true"> DeepSeek</label>
+  <label class="row"><input type="checkbox" data-site="openwebui" data-optional="true"> Open WebUI</label>
+  <label class="row"><input type="checkbox" data-site="librechat" data-optional="true"> LibreChat</label>
+  <label class="row"><input type="checkbox" data-site="perplexity" data-optional="true"> Perplexity</label>
+  <label class="row"><input type="checkbox" data-site="mistral" data-optional="true"> Mistral</label>
+  <label class="row"><input type="checkbox" data-site="typingmind" data-optional="true"> TypingMind</label>
   <p class="sites">Site CSS</p>
   <label class="stack">
     <select id="cssSite">
@@ -37,9 +44,21 @@
       <option value="chatgpt">ChatGPT</option>
       <option value="claude">Claude</option>
       <option value="gemini">Gemini</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="openwebui">Open WebUI</option>
+      <option value="librechat">LibreChat</option>
+      <option value="perplexity">Perplexity</option>
+      <option value="mistral">Mistral</option>
+      <option value="typingmind">TypingMind</option>
     </select>
     <textarea id="siteCss" rows="5" spellcheck="false" placeholder="Optional CSS for the selected site only"></textarea>
   </label>
+  <p class="stack"><button type="button" id="openSidePanel">Open side panel</button></p>
+  <p class="sites">Section index</p>
+  <label class="stack">
+    <input type="search" id="indexQuery" placeholder="Search indexed headers" spellcheck="false">
+  </label>
+  <div id="indexResults" class="index-results"></div>
   <p class="hint">Alt+J / Alt+K move · Alt+[ fold · Alt+] open · Alt+O outline · Alt+M OCS mode. Refresh the chat after a parse change.</p>
   <script src="../shared/defaults.js"></script>
   <script src="popup.js"></script>

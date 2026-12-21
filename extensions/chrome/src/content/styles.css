@@ -494,6 +494,23 @@ html.ocs-display-off #ocs-toast {
   font-size: 12px;
 }
 
+.ocs-overlay-search {
+  min-width: 140px;
+  padding: 4px 8px;
+  border: 1px solid var(--ocs-panel-border);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+}
+
+.ocs-overlay-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px 0;
+}
+
 .ocs-overlay-body {
   overflow: auto;
   padding: 12px 14px 16px;

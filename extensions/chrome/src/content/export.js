@@ -19,6 +19,17 @@
     return reconstruct(parsed);
   }
 
+  function toKickLang(parsed) {
+    var blocks = ["kicklang 1"];
+    if (parsed && parsed.preamble) {
+      blocks.push("\u2AFBcontext/preamble");
+      blocks.push(parsed.preamble);
+    }
+    var sections = (parsed && parsed.sections) || [];
+    for (var i = 0; i < sections.length; i++) blocks.push(sectionText(sections[i]));
+    return blocks.join("\n");
+  }
+
   function toMarkdown(parsed) {
     var blocks = [];
     if (parsed && parsed.preamble) blocks.push(parsed.preamble);
@@ -85,6 +96,7 @@
     reconstruct: reconstruct,
     toPlain: toPlain,
     toMarkdown: toMarkdown,
+    toKickLang: toKickLang,
     copyText: copyText,
     download: download,
     stamp: stamp

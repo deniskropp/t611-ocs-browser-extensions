@@ -1,0 +1,17 @@
+{
+  "name": "ocs-display-vscode",
+  "displayName": "OCS/Display",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:markdown", "onLanguage:plaintext"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "ocsDisplay.parseDocument",
+        "title": "OCS: Parse Space-format sections"
+      }
+    ]
+  }
+}

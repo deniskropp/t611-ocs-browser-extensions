@@ -1,9 +1,10 @@
 import { createElement, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import * as Switch from "@radix-ui/react-switch";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { QaPanel } from "@/components/qa-panel";
 import { ADAPTERS, adapterById, closestEditable, findMessageRoots, probeAttributes, type SiteId } from "@/lib/ocs/adapters";
 import { CANON_VERSION } from "@/lib/ocs/canon";
-import { copyText, download, sectionText, stamp, toMarkdown, toPlain } from "@/lib/ocs/export";
+import { copyText, download, sectionText, stamp, toKickLang, toMarkdown, toPlain } from "@/lib/ocs/export";
 import { fixtureById, FIXTURES } from "@/lib/ocs/fixtures";
 import { descendantIndexes, nestSections, parseOcsMessage, sectionLabel, type OcsSection, type ParseResult } from "@/lib/ocs/parser";
 import {
@@ -66,6 +67,7 @@ export function Workbench() {
   const [matchLabel, setMatchLabel] = useState("");
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [statusNote, setStatusNote] = useState("");
+  const [streamChars, setStreamChars] = useState<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const overlayCloseRef = useRef<HTMLButtonElement>(null);
   const overlayOpenerRef = useRef<HTMLElement | null>(null);
@@ -73,7 +75,8 @@ export function Workbench() {
   activeRef.current = active;
 
   const fixture = fixtureById(fixtureId);
-  const text = fixtureId === "paste" ? draft : fixture.text;
+  const fullText = fixtureId === "paste" ? draft : fixture.text;
+  const text = fixtureId === "stream" && streamChars != null ? fullText.slice(0, streamChars) : fullText;
   const parsed = useMemo(
     () => parseOcsMessage(text, { normalizeLegacy: settings.normalizeLegacy }),
     [text, settings.normalizeLegacy],
@@ -128,7 +131,7 @@ export function Workbench() {
     const root = stageRef.current;
     if (!root) return;
     const adapter = adapterById(site);
-    const hits = findMessageRoots(root, adapter);
+    const hits = findMessageRoots(root, adapter, undefined, { normalizeLegacy: settings.normalizeLegacy });
     if (!settings.sites[site]) {
       setMatchLabel(`${adapter.label} · adapter idle · site off`);
       return;
@@ -245,11 +248,28 @@ export function Workbench() {
     setStatusNote("Copied message");
   }
 
-  function exportMessage(format: "md" | "txt") {
-    const name = `ocs-message-${stamp()}.${format === "md" ? "md" : "txt"}`;
+  function replayStream() {
+    const source = fixtureById("stream").text;
+    setFixtureId("stream");
+    setStreamChars(0);
+    let next = 0;
+    const timer = window.setInterval(() => {
+      next += 12;
+      if (next >= source.length) {
+        setStreamChars(null);
+        window.clearInterval(timer);
+        return;
+      }
+      setStreamChars(next);
+    }, 40);
+  }
+
+  function exportMessage(format: "md" | "txt" | "kl") {
+    const name = `ocs-message-${stamp()}.${format === "md" ? "md" : format === "kl" ? "kl" : "txt"}`;
     if (format === "md") download(name, toMarkdown(parsed), "text/markdown;charset=utf-8");
+    else if (format === "kl") download(name, toKickLang(parsed), "text/plain;charset=utf-8");
     else download(name, toPlain(parsed), "text/plain;charset=utf-8");
-    setStatusNote(format === "md" ? "Exported Markdown" : "Exported text");
+    setStatusNote(format === "md" ? "Exported Markdown" : format === "kl" ? "Exported KickLang" : "Exported text");
   }
 
   const status = [
@@ -276,7 +296,7 @@ export function Workbench() {
             <p className="text-sm text-muted">Space-format sections, readable.</p>
           </div>
         </div>
-        <p className="font-mono text-xs text-muted">0.3.0 · phase 3</p>
+        <p className="font-mono text-xs text-muted">1.0.0 · spec 1.0.0-draft</p>
       </header>
 
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
@@ -346,6 +366,7 @@ export function Workbench() {
                     <ActionButton label="Copy" onClick={() => void copyMessage()} />
                     <ActionButton label="Markdown" onClick={() => exportMessage("md")} />
                     <ActionButton label="Text" onClick={() => exportMessage("txt")} />
+                    <ActionButton label="KickLang" onClick={() => exportMessage("kl")} />
                     {settings.overlayEnabled ? (
                       <ActionButton label="OCS mode" onClick={openOverlay} />
                     ) : null}
@@ -548,6 +569,8 @@ export function Workbench() {
         />
       ) : null}
 
+      <QaPanel streamText={text} onReplayStream={replayStream} />
+
       <p className="mt-4 text-sm text-muted">
         Alt+J / Alt+K move · Alt+[ folds · Alt+] opens · Alt+O outline · Alt+M OCS mode. Reload the OCS/Display extension, then refresh the chat.
       </p>
@@ -655,7 +678,7 @@ function Overlay({
   onToggle: (index: number) => void;
   onCopySection: (section: OcsSection) => void;
   onCopyMessage: () => void;
-  onExport: (format: "md" | "txt") => void;
+  onExport: (format: "md" | "txt" | "kl") => void;
 }) {
   const nest = nestSections(parsed.sections);
   return (
@@ -676,6 +699,7 @@ function Overlay({
             <ActionButton label="Copy" onClick={onCopyMessage} />
             <ActionButton label="Markdown" onClick={() => onExport("md")} />
             <ActionButton label="Text" onClick={() => onExport("txt")} />
+            <ActionButton label="KickLang" onClick={() => onExport("kl")} />
             <button
               ref={closeRef}
               type="button"

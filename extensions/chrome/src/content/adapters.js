@@ -45,6 +45,54 @@
         '[data-message-author-role="model"]',
         "article"
       ]
+    },
+    {
+      id: "deepseek",
+      label: "DeepSeek",
+      optional: true,
+      hosts: ["chat.deepseek.com"],
+      origins: ["https://chat.deepseek.com/*"],
+      selectors: [".ds-markdown", '[data-message-author-role="assistant"]', "article"]
+    },
+    {
+      id: "openwebui",
+      label: "Open WebUI",
+      optional: true,
+      hosts: ["localhost", "127.0.0.1"],
+      origins: ["http://localhost/*", "http://127.0.0.1/*", "https://localhost/*"],
+      selectors: ["[data-message-id]", ".chat-assistant", '[data-message-author-role="assistant"]', "article"]
+    },
+    {
+      id: "librechat",
+      label: "LibreChat",
+      optional: true,
+      hosts: ["localhost", "127.0.0.1"],
+      origins: ["http://localhost/*", "http://127.0.0.1/*", "https://localhost/*"],
+      selectors: ['[data-message-author-role="assistant"]', ".markdown", "article"]
+    },
+    {
+      id: "perplexity",
+      label: "Perplexity",
+      optional: true,
+      hosts: ["www.perplexity.ai", "perplexity.ai"],
+      origins: ["https://www.perplexity.ai/*", "https://perplexity.ai/*"],
+      selectors: [".prose", "article"]
+    },
+    {
+      id: "mistral",
+      label: "Mistral",
+      optional: true,
+      hosts: ["chat.mistral.ai"],
+      origins: ["https://chat.mistral.ai/*"],
+      selectors: ['[data-message-author-role="assistant"]', "article"]
+    },
+    {
+      id: "typingmind",
+      label: "TypingMind",
+      optional: true,
+      hosts: ["www.typingmind.com"],
+      origins: ["https://www.typingmind.com/*"],
+      selectors: ['[data-message-author-role="assistant"]', "article"]
     }
   ];
 
@@ -81,8 +129,9 @@
     return null;
   }
 
-  function findMessageRoots(doc, adapter, marker) {
+  function findMessageRoots(doc, adapter, marker, options) {
     var mark = marker || (root.ocsParser && root.ocsParser.MARKER) || "\u2AFB";
+    var normalizeLegacy = !!(options && options.normalizeLegacy);
     var selectorByElement = new Map();
     adapter.selectors.forEach(function (selector) {
       var nodes;
@@ -93,7 +142,10 @@
       }
       Array.prototype.forEach.call(nodes, function (el) {
         if (selectorByElement.has(el)) return;
-        if (!el.textContent || el.textContent.indexOf(mark) === -1) return;
+        var text = el.textContent || "";
+        var hasMarker = text.indexOf(mark) !== -1;
+        var hasLegacy = normalizeLegacy && /(^|\n)[\u00D7\u2A3B](?=[A-Za-z])/.test(text);
+        if (!hasMarker && !hasLegacy) return;
         if (el.closest && el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast")) return;
         if (el.closest && el.closest("textarea, input, select, form")) return;
         var editable = closestEditable(el);

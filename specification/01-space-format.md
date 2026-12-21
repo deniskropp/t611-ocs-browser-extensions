@@ -6,7 +6,7 @@ Normative. Inherits t333 SPEC §2 (Notation) and §4 (Extensions).
 
 - **G-1** The only section marker is `⫻` (U+2AFB). Encoded as UTF-8 it is `E2 AB BB`.
 - **G-2** `×` (U+00D7) and `⨻` (U+2A3B) are **legacy sigils**. They MUST NOT open a section unless the user has enabled `normalizeLegacy` (see §6).
-- **G-3** The literal escape text `\u2afb` / `\u2AFB` is not a marker. A parser MUST treat it as prose. (Detecting it as a lint warning is proposal P-4.)
+- **G-3** The literal escape text `\u2afb` / `\u2AFB` is not a marker. A parser MUST treat it as prose and MUST increment `escapedMarker` when that escape is the first text of a line (P-4).
 
 ## 2. Line model
 
@@ -95,7 +95,14 @@ Equivalent ECMAScript regular expression (shipped):
 - **G-19** Unknown types are still headers (they open sections). Known-ness affects display only (see 03 D-6).
 - **G-20** Registry changes are MINOR spec changes and MUST be mirrored in every shipped parser in the same change.
 
-## 6. Legacy sigils
+## 6. Code fences
+
+- **G-24** A parser MUST track CommonMark fenced code blocks. An opening fence is a line with 0–3 leading spaces, then three or more `` ` `` or `~` characters. A backtick fence MUST NOT have a backtick in its info string.
+- **G-25** A closing fence uses the same character as the opener, at least as many ticks, 0–3 leading spaces, and only trailing spaces or tabs.
+- **G-26** Lines inside a fence, including the opener and closer, MUST NOT open a section, MUST NOT count as malformed, and MUST NOT be rewritten by `normalizeLegacy`. An unclosed fence runs to the end of input.
+- **G-27** A shorter fence, or a fence of the other character, does not close an open fence.
+
+## 7. Legacy sigils
 
 A line is a **legacy candidate** when its first code point is `×` or `⨻` **and** the second is an ASCII letter (`/^[\u00D7\u2A3B](?=[A-Za-z])/`).
 

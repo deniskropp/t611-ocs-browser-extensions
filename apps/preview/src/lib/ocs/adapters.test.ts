@@ -10,6 +10,8 @@ describe("siteIdFromHost", () => {
     assert.equal(siteIdFromHost("chatgpt.com"), "chatgpt");
     assert.equal(siteIdFromHost("claude.ai"), "claude");
     assert.equal(siteIdFromHost("gemini.google.com"), "gemini");
+    assert.equal(siteIdFromHost("chat.deepseek.com"), "deepseek");
+    assert.equal(siteIdFromHost("localhost"), "openwebui");
   });
 
   it("does not treat lookalike hosts as a match", () => {

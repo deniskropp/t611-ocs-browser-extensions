@@ -1,6 +1,6 @@
 # ADR 0001 · Multi-level scopes
 
-**Status:** implemented in extension v0.3.0 / spec 0.4.0-draft · awaiting ratification  
+**Status:** ratified as shipped · extension v0.3.0 / spec 0.4.0-draft, kept for 1.0.0  
 **Proposal:** P-3  
 **Date:** 2026-12-19
 

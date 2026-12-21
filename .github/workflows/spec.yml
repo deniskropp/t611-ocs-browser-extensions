@@ -14,6 +14,10 @@ jobs:
           cache: npm
           cache-dependency-path: apps/preview/package-lock.json
       - run: node specification/tools/run-vectors.mjs
+      - name: VS Code parser copy
+        run: |
+          cmp extensions/chrome/src/content/parser.js integrations/vscode/parser.js
+          node specification/tools/run-vectors.mjs integrations/vscode/parser.js
       - name: Preview tests
         working-directory: apps/preview
         run: |
@@ -32,6 +36,11 @@ jobs:
           node --check extensions/chrome/src/content/overlay.js
           node --check extensions/chrome/src/content/content.js
           node --check extensions/chrome/src/popup/popup.js
+          node --check integrations/vscode/extension.js
+          node --check integrations/vscode/parser.js
           node -e "JSON.parse(require('fs').readFileSync('extensions/chrome/manifest.json','utf8'))"
           node --check scripts/pack-extension.mjs
+          node --check scripts/lint-extension.mjs
+          node --check extensions/chrome/src/sidepanel/sidepanel.js
           node scripts/pack-extension.mjs --check
+          node scripts/lint-extension.mjs

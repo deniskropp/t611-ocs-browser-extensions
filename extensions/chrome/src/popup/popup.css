@@ -80,8 +80,32 @@ textarea {
   font-size: 12px;
   padding: 6px 8px;
 }
+textarea,
+input[type="search"] {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--popup-border);
+  border-radius: 6px;
+  background: var(--popup-field);
+  color: var(--popup-fg);
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 8px;
+}
 textarea {
   resize: vertical;
   min-height: 72px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.index-results {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  max-height: 120px;
+  overflow: auto;
+}
+.index-item {
+  font-size: 11px;
+  color: var(--popup-muted);
+  line-height: 1.35;
 }

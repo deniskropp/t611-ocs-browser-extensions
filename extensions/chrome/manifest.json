@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "OCS/Display",
-  "version": "0.3.0",
-  "description": "Reads OCS Space-format sections (U+2AFB) in AI chats: theming, nested sections, collapse, outline, export, and an optional OCS mode overlay.",
+  "version": "1.0.0",
+  "description": "Reads OCS Space-format sections (U+2AFB) in AI chats: fence-aware parsing, nested sections, collapse, outline, export, overlay, and an optional local index.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -43,7 +43,7 @@
       "run_at": "document_idle"
     }
   ],
-  "permissions": ["storage"],
+  "permissions": ["storage", "sidePanel", "scripting"],
   "host_permissions": [
     "https://grok.com/*",
     "https://*.grok.com/*",
@@ -51,5 +51,18 @@
     "https://chatgpt.com/*",
     "https://claude.ai/*",
     "https://gemini.google.com/*"
-  ]
+  ],
+  "optional_host_permissions": [
+    "https://chat.deepseek.com/*",
+    "https://www.perplexity.ai/*",
+    "https://perplexity.ai/*",
+    "https://chat.mistral.ai/*",
+    "https://www.typingmind.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://localhost/*"
+  ],
+  "side_panel": {
+    "default_path": "src/sidepanel/sidepanel.html"
+  }
 }

@@ -60,9 +60,38 @@ document.getElementById("theme").addEventListener("change", function (event) {
   write({ theme: value });
 });
 
+var OPTIONAL_ORIGINS = {
+  deepseek: ["https://chat.deepseek.com/*"],
+  openwebui: ["http://localhost/*", "http://127.0.0.1/*", "https://localhost/*"],
+  librechat: ["http://localhost/*", "http://127.0.0.1/*", "https://localhost/*"],
+  perplexity: ["https://www.perplexity.ai/*", "https://perplexity.ai/*"],
+  mistral: ["https://chat.mistral.ai/*"],
+  typingmind: ["https://www.typingmind.com/*"]
+};
+
 document.querySelectorAll("[data-site]").forEach(function (input) {
   input.addEventListener("change", function () {
+    var id = input.getAttribute("data-site");
+    if (input.getAttribute("data-optional") === "true" && input.checked && chrome.permissions) {
+      chrome.permissions.request({ origins: OPTIONAL_ORIGINS[id] || [] }, function (granted) {
+        if (!granted) input.checked = false;
+        write({ sites: readSites() });
+        chrome.runtime.sendMessage({ type: "ocs-sync-optional" });
+      });
+      return;
+    }
     write({ sites: readSites() });
+    if (input.getAttribute("data-optional") === "true") {
+      chrome.runtime.sendMessage({ type: "ocs-sync-optional" });
+    }
+  });
+});
+
+document.getElementById("openSidePanel").addEventListener("click", function () {
+  var panel = chrome.sidePanel;
+  if (!panel || !chrome.windows) return;
+  chrome.windows.getCurrent(function (win) {
+    panel.open({ windowId: win.id });
   });
 });
 
@@ -73,8 +102,29 @@ document.getElementById("cssSite").addEventListener("change", function () {
 document.getElementById("siteCss").addEventListener("change", saveCss);
 document.getElementById("siteCss").addEventListener("blur", saveCss);
 
+function renderIndex(rows) {
+  var host = document.getElementById("indexResults");
+  host.innerHTML = "";
+  (rows || []).forEach(function (row) {
+    var item = document.createElement("div");
+    item.className = "index-item";
+    item.textContent = (row.host || "") + " · " + ((row.headers || []).slice(0, 4).join(", ") || row.title || "untitled");
+    host.appendChild(item);
+  });
+}
+
+function queryIndex() {
+  var input = document.getElementById("indexQuery");
+  chrome.runtime.sendMessage({ type: "ocs-index-query", query: input.value }, function (response) {
+    renderIndex(response && response.rows);
+  });
+}
+
+document.getElementById("indexQuery").addEventListener("input", queryIndex);
+
 chrome.storage.local.get(null, function (stored) {
   applyStored(stored);
+  queryIndex();
 });
 
 chrome.storage.onChanged.addListener(function (changes, area) {

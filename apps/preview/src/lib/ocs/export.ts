@@ -16,6 +16,16 @@ export function toPlain(parsed: Pick<ParseResult, "preamble" | "sections">): str
   return reconstruct(parsed);
 }
 
+export function toKickLang(parsed: Pick<ParseResult, "preamble" | "sections">): string {
+  const blocks = ["kicklang 1"];
+  if (parsed.preamble) {
+    blocks.push("⫻context/preamble");
+    blocks.push(parsed.preamble);
+  }
+  for (const section of parsed.sections) blocks.push(sectionText(section));
+  return blocks.join("\n");
+}
+
 export function toMarkdown(parsed: Pick<ParseResult, "preamble" | "sections">): string {
   const blocks: string[] = [];
   if (parsed.preamble) blocks.push(parsed.preamble);

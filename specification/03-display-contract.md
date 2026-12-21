@@ -7,7 +7,7 @@ Normative for any surface that renders Space-format inside a host page (extensio
 - **D-1 Non-destructive.** The renderer MUST NOT change the text content of a message except for injected controls: fold glyphs (`▾`/`▸`), per-section Copy labels, and the message toolbar (Copy / MD / TXT / OCS mode).
 - **D-2 Reversible.** Disabling the display (global or per-site) MUST visually restore the host rendering via the root class `ocs-display-off` without a page reload. Changing a setting that affects structure (`normalizeLegacy`, `collapseByDefault`) MUST re-render from the saved original HTML of each root, not on top of the previous render.
 - **D-3 Idempotent.** Processing an already-processed root whose text has not changed MUST be a no-op. The shipped stamp is `data-ocs-stamp = textContent` plus a settings generation counter.
-- **D-4 Scoped.** The renderer only touches message roots returned by the site adapter (04) and its own UI elements. It MUST NOT touch `textarea`, `input`, `select`, `form` content or a `contenteditable` region other than the root itself.
+- **D-4 Scoped.** The renderer only touches message roots returned by the site adapter (04) and its own UI elements. It MUST NOT touch `textarea`, `input`, `select`, `form`, `pre`, or `code` content or a `contenteditable` region other than the root itself.
 - **D-5 Line-start only.** In the DOM a header is recognised only when the marker begins a line: at the start of a text node that starts a line (previous sibling absent, `<br>`, or a block/flex/list-item/table element) or immediately after an LF inside a text node. The matched text MUST then satisfy `parseHeaderLine`.
 
 ## 2. DOM output
@@ -88,5 +88,5 @@ Shortcuts fire only with `Alt` and without `Ctrl`/`Meta`, and never while focus 
 
 ## 7. Known limitations (shipped)
 
-- **L-1** A header split across inline elements (e.g. markdown rendered as `⫻data/<strong>obj</strong>`) is matched on the first text node only and is usually not recognised. See P-2.
-- **L-2** Marker lines inside rendered code blocks are highlighted like any other line. See P-1.
+- **L-1** Closed. The highlighter reconstructs a logical line across inline elements before matching (P-2).
+- **L-2** Closed. Marker lines inside `pre`/`code` and CommonMark fences are not headers (P-1, G-24…G-27, D-4).

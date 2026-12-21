@@ -1,6 +1,8 @@
 # Integrations
 
-Placeholder for cross-platform adapters, export targets, and other extensions beyond the primary Chrome extension.
+Cross-platform adapters, export targets, and other extensions beyond the primary Chrome extension.
+
+- `vscode/` — editor command that shares the C1 parser with `extensions/chrome`.
 
 ## Planned / Possible
 

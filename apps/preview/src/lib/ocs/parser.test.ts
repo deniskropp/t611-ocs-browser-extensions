@@ -112,6 +112,17 @@ describe("parseOcsMessage", () => {
     assert.deepEqual(descendantIndexes(parsed.sections, 1), [2]);
   });
 
+  it("keeps marker lines inside fences as prose and counts escaped markers", () => {
+    const fenced = parseOcsMessage(["```", `${M}data:in-fence`, "```", `${M}cmd:shown`, "ok"].join("\n"));
+    assert.equal(fenced.sections.length, 1);
+    assert.equal(fenced.sections[0].type, "cmd");
+    assert.match(fenced.preamble, /in-fence/);
+    const escaped = parseOcsMessage(["\\u2afbdata:quoted", `${M}data:real`, "body"].join("\n"));
+    assert.equal(escaped.escapedMarker, 1);
+    assert.equal(escaped.sections.length, 1);
+    assert.equal(escaped.sections[0].value, "real");
+  });
+
   it("is total on null and undefined inputs", () => {
     assert.equal(parseHeaderLine(null), null);
     assert.equal(parseHeaderLine(undefined), null);

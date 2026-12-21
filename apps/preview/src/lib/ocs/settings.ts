@@ -29,8 +29,16 @@ export const DEFAULT_SETTINGS: DisplaySettings = {
   showUnknown: false,
   overlayEnabled: false,
   theme: "ocs",
-  sites: { grok: true, chatgpt: true, claude: true, gemini: true },
-  siteCss: { grok: "", chatgpt: "", claude: "", gemini: "" },
+  sites: {
+    grok: true, chatgpt: true, claude: true, gemini: true,
+    deepseek: false, openwebui: false, librechat: false,
+    perplexity: false, mistral: false, typingmind: false,
+  },
+  siteCss: {
+    grok: "", chatgpt: "", claude: "", gemini: "",
+    deepseek: "", openwebui: "", librechat: "",
+    perplexity: "", mistral: "", typingmind: "",
+  },
 };
 
 const KEY = "ocs-display-settings-v2";
@@ -68,12 +76,24 @@ export function loadSettings(): DisplaySettings {
         chatgpt: asBool(sites.chatgpt, true),
         claude: asBool(sites.claude, true),
         gemini: asBool(sites.gemini, true),
+        deepseek: asBool(sites.deepseek, false),
+        openwebui: asBool(sites.openwebui, false),
+        librechat: asBool(sites.librechat, false),
+        perplexity: asBool(sites.perplexity, false),
+        mistral: asBool(sites.mistral, false),
+        typingmind: asBool(sites.typingmind, false),
       },
       siteCss: {
         grok: asCss(siteCss.grok),
         chatgpt: asCss(siteCss.chatgpt),
         claude: asCss(siteCss.claude),
         gemini: asCss(siteCss.gemini),
+        deepseek: asCss(siteCss.deepseek),
+        openwebui: asCss(siteCss.openwebui),
+        librechat: asCss(siteCss.librechat),
+        perplexity: asCss(siteCss.perplexity),
+        mistral: asCss(siteCss.mistral),
+        typingmind: asCss(siteCss.typingmind),
       },
     };
   } catch {

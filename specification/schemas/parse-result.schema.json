@@ -5,13 +5,14 @@
   "description": "Result of parseOcsMessage (spec 02).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["preamble", "sections", "legacyIgnored", "legacyNormalized", "malformed", "canon"],
+  "required": ["preamble", "sections", "legacyIgnored", "legacyNormalized", "malformed", "escapedMarker", "canon"],
   "properties": {
     "preamble": { "type": "string" },
     "sections": { "type": "array", "items": { "$ref": "section.schema.json" } },
     "legacyIgnored": { "type": "integer", "minimum": 0 },
     "legacyNormalized": { "type": "integer", "minimum": 0 },
     "malformed": { "type": "integer", "minimum": 0 },
+    "escapedMarker": { "type": "integer", "minimum": 0 },
     "canon": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" }
   }
 }

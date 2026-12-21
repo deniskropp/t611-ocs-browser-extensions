@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { MARKER } from "./canon.ts";
-import { reconstruct, sectionText, toMarkdown, toPlain } from "./export.ts";
+import { reconstruct, sectionText, toKickLang, toMarkdown, toPlain } from "./export.ts";
 import { parseOcsMessage } from "./parser.ts";
 
 const M = MARKER;
@@ -28,6 +28,16 @@ describe("structured export", () => {
     const markdown = toMarkdown(parsed);
     assert.match(markdown, /^### ⫻data\/obj:bundle/m);
     assert.match(markdown, /^#### ⫻data\/obj\/item:alpha/m);
+  });
+
+  it("emits KickLang with U+2AFB headers and a preamble section", () => {
+    const parsed = parseOcsMessage(`intro\n${M}plan/release:v1\nShip the reader.`);
+    const emitted = toKickLang(parsed);
+    assert.equal(emitted.startsWith("kicklang 1\n"), true);
+    assert.match(emitted, /⫻context\/preamble/);
+    assert.match(emitted, /⫻plan\/release:v1/);
+    const roundTrip = parseOcsMessage(emitted.split("\n").slice(1).join("\n"));
+    assert.equal(roundTrip.sections.some((section) => section.type === "plan" && section.scope === "release"), true);
   });
 
   it("rewrites legacy sigils to U+2AFB when normalisation is on", () => {

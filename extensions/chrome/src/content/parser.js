@@ -16,6 +16,8 @@
   ]);
   var LEGACY_HEADER_RE = /^[\u00D7\u2A3B](?=[A-Za-z])/;
   var HEADER_RE = /^\u2AFB([A-Za-z][\w-]*)(?:\/([A-Za-z][\w.-]*(?:\/[A-Za-z][\w.-]*)*))?(?::\s*(.*))?$/;
+  var ESCAPED_MARKER_RE = /^\\u2afb/i;
+  var FENCE_OPEN_RE = /^( {0,3})(`{3,}|~{3,})(.*)$/;
 
   function isKnownType(type) {
     var t = String(type || "").toLowerCase();
@@ -99,17 +101,62 @@
     return out;
   }
 
-  function parseOcsMessage(text, opts) {
-    var normalize = !!(opts && opts.normalizeLegacy);
+  function fenceOpen(line) {
+    var match = String(line).match(FENCE_OPEN_RE);
+    if (!match) return null;
+    var ticks = match[2];
+    var info = match[3] || "";
+    if (ticks.charAt(0) === "`" && info.indexOf("`") !== -1) return null;
+    return { ch: ticks.charAt(0), len: ticks.length };
+  }
+
+  function fenceClose(line, fence) {
+    if (!fence) return false;
+    var match = String(line).match(/^( {0,3})(`{3,}|~{3,})[ \t]*$/);
+    if (!match) return false;
+    return match[2].charAt(0) === fence.ch && match[2].length >= fence.len;
+  }
+
+  function normalisedLines(text) {
     var source = text == null ? "" : String(text);
     if (source.charCodeAt(0) === 0xfeff) source = source.slice(1);
-    var lines = source.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+    return source.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").map(function (line) {
+      return line.replace(/[ \t]+$/g, "");
+    });
+  }
+
+  function fencedLineFlags(text) {
+    var lines = normalisedLines(text);
+    var flags = [];
+    var fence = null;
+    for (var i = 0; i < lines.length; i++) {
+      if (fence) {
+        flags.push(true);
+        if (fenceClose(lines[i], fence)) fence = null;
+        continue;
+      }
+      var opened = fenceOpen(lines[i]);
+      if (opened) {
+        fence = opened;
+        flags.push(true);
+        continue;
+      }
+      flags.push(false);
+    }
+    return flags;
+  }
+
+  function parseOcsMessage(text, opts) {
+    var normalize = !!(opts && opts.normalizeLegacy);
+    var lines = normalisedLines(text);
     var sections = [];
     var preambleLines = [];
     var current = null;
     var legacyIgnored = 0;
     var legacyNormalized = 0;
     var malformed = 0;
+    var escapedMarker = 0;
+    var fence = null;
 
     function finish(section) {
       return {
@@ -132,7 +179,23 @@
     }
 
     for (var i = 0; i < lines.length; i++) {
-      var stored = lines[i].replace(/[ \t]+$/g, "");
+      var stored = lines[i];
+      if (ESCAPED_MARKER_RE.test(stored)) escapedMarker += 1;
+
+      if (fence) {
+        if (fenceClose(stored, fence)) fence = null;
+        if (current) current.bodyLines.push(stored);
+        else preambleLines.push(stored);
+        continue;
+      }
+      var opened = fenceOpen(stored);
+      if (opened) {
+        fence = opened;
+        if (current) current.bodyLines.push(stored);
+        else preambleLines.push(stored);
+        continue;
+      }
+
       var candidate = stored;
       if (LEGACY_HEADER_RE.test(candidate)) {
         if (normalize) {
@@ -180,6 +243,7 @@
       legacyIgnored: legacyIgnored,
       legacyNormalized: legacyNormalized,
       malformed: malformed,
+      escapedMarker: escapedMarker,
       canon: CANON_VERSION
     };
   }
@@ -191,6 +255,7 @@
     isKnownType: isKnownType,
     parseHeaderLine: parseHeaderLine,
     parseOcsMessage: parseOcsMessage,
+    fencedLineFlags: fencedLineFlags,
     sectionLabel: sectionLabel,
     scopeDepth: scopeDepth,
     isScopeAncestor: isScopeAncestor,

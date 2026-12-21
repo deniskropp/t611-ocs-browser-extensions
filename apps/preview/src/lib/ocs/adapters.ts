@@ -1,12 +1,24 @@
 import { MARKER } from "./canon.ts";
 
-export type SiteId = "grok" | "chatgpt" | "claude" | "gemini";
+export type SiteId =
+  | "grok"
+  | "chatgpt"
+  | "claude"
+  | "gemini"
+  | "deepseek"
+  | "openwebui"
+  | "librechat"
+  | "perplexity"
+  | "mistral"
+  | "typingmind";
 
 export type SiteAdapter = {
   id: SiteId;
   label: string;
   hosts: string[];
   selectors: string[];
+  optional?: boolean;
+  origins?: string[];
 };
 
 /** Innermost-match selectors. Order is the priority used when labelling a hit. */
@@ -53,6 +65,54 @@ export const ADAPTERS: readonly SiteAdapter[] = [
       "article",
     ],
   },
+  {
+    id: "deepseek",
+    label: "DeepSeek",
+    optional: true,
+    hosts: ["chat.deepseek.com"],
+    origins: ["https://chat.deepseek.com/*"],
+    selectors: [".ds-markdown", '[data-message-author-role="assistant"]', "article"],
+  },
+  {
+    id: "openwebui",
+    label: "Open WebUI",
+    optional: true,
+    hosts: ["localhost", "127.0.0.1"],
+    origins: ["http://localhost/*", "http://127.0.0.1/*", "https://localhost/*"],
+    selectors: ["[data-message-id]", ".chat-assistant", '[data-message-author-role="assistant"]', "article"],
+  },
+  {
+    id: "librechat",
+    label: "LibreChat",
+    optional: true,
+    hosts: ["localhost", "127.0.0.1"],
+    origins: ["http://localhost/*", "http://127.0.0.1/*", "https://localhost/*"],
+    selectors: ['[data-message-author-role="assistant"]', ".markdown", "article"],
+  },
+  {
+    id: "perplexity",
+    label: "Perplexity",
+    optional: true,
+    hosts: ["www.perplexity.ai", "perplexity.ai"],
+    origins: ["https://www.perplexity.ai/*", "https://perplexity.ai/*"],
+    selectors: [".prose", "article"],
+  },
+  {
+    id: "mistral",
+    label: "Mistral",
+    optional: true,
+    hosts: ["chat.mistral.ai"],
+    origins: ["https://chat.mistral.ai/*"],
+    selectors: ['[data-message-author-role="assistant"]', "article"],
+  },
+  {
+    id: "typingmind",
+    label: "TypingMind",
+    optional: true,
+    hosts: ["www.typingmind.com"],
+    origins: ["https://www.typingmind.com/*"],
+    selectors: ['[data-message-author-role="assistant"]', "article"],
+  },
 ];
 
 export function adapterById(id: SiteId): SiteAdapter {
@@ -82,6 +142,17 @@ export function probeAttributes(id: SiteId): Record<string, string> {
       return { "data-testid": "assistant-message" };
     case "gemini":
       return {};
+    case "deepseek":
+      return { class: "ds-markdown" };
+    case "openwebui":
+      return { "data-message-id": "preview" };
+    case "librechat":
+      return { "data-message-author-role": "assistant" };
+    case "perplexity":
+      return { class: "prose" };
+    case "mistral":
+    case "typingmind":
+      return { "data-message-author-role": "assistant" };
   }
 }
 
@@ -109,8 +180,10 @@ export function findMessageRoots(
   root: ParentNode,
   adapter: SiteAdapter,
   marker: string = MARKER,
+  options?: { normalizeLegacy?: boolean },
 ): MessageHit[] {
   const selectorByElement = new Map<Element, string>();
+  const normalizeLegacy = options?.normalizeLegacy === true;
   for (const selector of adapter.selectors) {
     let nodes: Element[] = [];
     try {
@@ -120,7 +193,10 @@ export function findMessageRoots(
     }
     for (const el of nodes) {
       if (selectorByElement.has(el)) continue;
-      if (!el.textContent?.includes(marker)) continue;
+      const text = el.textContent ?? "";
+      const hasMarker = text.includes(marker);
+      const hasLegacy = normalizeLegacy && /(^|\n)[\u00D7\u2A3B](?=[A-Za-z])/.test(text);
+      if (!hasMarker && !hasLegacy) continue;
       if (el.closest("#ocs-outline-panel, #ocs-outline-reopen, #ocs-overlay, #ocs-toast")) continue;
       if (el.closest("textarea, input, select, form")) continue;
       const editable = closestEditable(el);

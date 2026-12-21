@@ -20,7 +20,7 @@ const repo = path.resolve(here, "..");
 const chromeDir = path.join(repo, "extensions/chrome");
 const outDir = path.join(repo, "dist-packages");
 const checkOnly = process.argv.includes("--check");
-const geckoId = process.env.OCS_GECKO_ID || "ocs-display@t611.local";
+const geckoId = process.env.OCS_GECKO_ID || "ocs-display@deniskropp.github.io";
 
 function readManifest() {
   return JSON.parse(fs.readFileSync(path.join(chromeDir, "manifest.json"), "utf8"));
@@ -34,10 +34,16 @@ function firefoxManifest(chromeManifest) {
   next.browser_specific_settings = {
     gecko: {
       id: geckoId,
-      strict_min_version: "128.0",
+      strict_min_version: "142.0",
       data_collection_permissions: { required: ["none"] },
     },
   };
+  next.sidebar_action = {
+    default_title: "OCS/Display index",
+    default_panel: "src/sidepanel/sidepanel.html",
+  };
+  delete next.side_panel;
+  next.permissions = (next.permissions || []).filter((permission) => permission !== "sidePanel");
   return next;
 }
 
@@ -56,6 +62,9 @@ function assertTree(manifest) {
     "src/popup/popup.html",
     "src/popup/popup.css",
     "src/popup/popup.js",
+    "src/sidepanel/sidepanel.html",
+    "src/sidepanel/sidepanel.js",
+    "src/sidepanel/sidepanel.css",
     "icons/icon16.png",
     "icons/icon48.png",
     "icons/icon128.png",
