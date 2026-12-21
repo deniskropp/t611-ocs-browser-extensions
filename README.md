@@ -31,7 +31,7 @@ A single source of truth structured for:
 
 ## Status
 
-- **v0.3.0** — Phase 3 complete: OCS theme presets, nested scope paths, copy/export, optional OCS mode overlay, and per-site CSS.
+- **v0.3.0** — Phase 3 complete: OCS theme presets, nested scope paths, copy/export, optional OCS mode overlay, and per-site CSS. Display-contract hardening landed in PR #5.
 - **v0.2.0** (from t611) — Phase 2: full section parser, collapse/expand, site adapters, keyboard shortcuts, persistent settings.
 - Canonical monorepo established 2026-12-01.
 - Chrome extension source lives in `extensions/chrome/`. Spec is 0.4.0-draft. Only U+2AFB opens a section.

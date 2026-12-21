@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { siteIdFromHost } from "./adapters.ts";
+import { probeAttributes, siteIdFromHost } from "./adapters.ts";
 
 describe("siteIdFromHost", () => {
   it("matches the four chat hosts, including grok subdomains", () => {
@@ -16,5 +16,12 @@ describe("siteIdFromHost", () => {
     assert.equal(siteIdFromHost("notchatgpt.com"), null);
     assert.equal(siteIdFromHost("grok.com.evil.test"), null);
     assert.equal(siteIdFromHost("example.com"), null);
+  });
+});
+
+describe("probeAttributes", () => {
+  it("stamps Gemini with no fallback author-role so the workbench can use message-content", () => {
+    assert.deepEqual(probeAttributes("gemini"), {});
+    assert.equal(probeAttributes("grok")["data-testid"], "message");
   });
 });

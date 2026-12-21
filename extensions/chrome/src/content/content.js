@@ -158,6 +158,10 @@
     });
   }
 
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+
   function flash(message) {
     var note = document.getElementById("ocs-toast");
     if (!note) {
@@ -341,7 +345,7 @@
       item.title = span.getAttribute("title") || label;
       item.addEventListener("click", function () {
         activeIndex = index;
-        span.scrollIntoView({ behavior: "smooth", block: "center" });
+        span.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         span.classList.add("ocs-flash");
         setTimeout(function () { span.classList.remove("ocs-flash"); }, 1200);
         updateOutline();
@@ -484,7 +488,7 @@
       if (activeIndex < 0 || activeIndex >= list.length) activeIndex = dir === 1 ? -1 : 0;
       activeIndex = (activeIndex + dir + list.length) % list.length;
       var span = list[activeIndex];
-      span.scrollIntoView({ behavior: "smooth", block: "center" });
+      span.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
       span.classList.add("ocs-flash");
       setTimeout(function () { span.classList.remove("ocs-flash"); }, 1200);
       updateOutline();

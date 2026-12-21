@@ -6,6 +6,8 @@ Migrated from [deniskropp/t611](https://github.com/deniskropp/t611). Current ver
 
 Phase 3 adds theme presets, nested scope paths, copy/export, an opt-in OCS mode overlay, and per-site CSS. Settings stay in `chrome.storage.local`. Only U+2AFB opens a section.
 
+Package Chrome/Edge and Firefox zips with `node scripts/pack-extension.mjs` from the repo root. Privacy notes are in [`PRIVACY.md`](../../PRIVACY.md).
+
 ## Load unpacked
 
 1. Open `chrome://extensions`

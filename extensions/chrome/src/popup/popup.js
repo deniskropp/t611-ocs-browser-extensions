@@ -3,6 +3,10 @@ var fields = ["enabled", "outlineOpen", "collapseByDefault", "normalizeLegacy", 
 var themeIds = globalThis.OCS_THEME_IDS || { ocs: true, mono: true, "high-contrast": true, host: true };
 var cssDraft = Object.assign({}, defaults.siteCss);
 
+function asBool(value, fallback) {
+  return typeof value === "boolean" ? value : fallback;
+}
+
 function readSites() {
   var sites = Object.assign({}, defaults.sites);
   document.querySelectorAll("[data-site]").forEach(function (input) {
@@ -26,6 +30,21 @@ function showCss() {
 function saveCss() {
   cssDraft[currentCssSite()] = document.getElementById("siteCss").value;
   write({ siteCss: Object.assign({}, cssDraft) });
+}
+
+function applyStored(stored) {
+  var source = stored || {};
+  cssDraft = Object.assign({}, defaults.siteCss, source.siteCss && typeof source.siteCss === "object" ? source.siteCss : {});
+  fields.forEach(function (key) {
+    document.getElementById(key).checked = asBool(source[key], defaults[key]);
+  });
+  document.getElementById("theme").value = themeIds[source.theme] ? source.theme : defaults.theme;
+  var sites = Object.assign({}, defaults.sites, source.sites && typeof source.sites === "object" ? source.sites : {});
+  document.querySelectorAll("[data-site]").forEach(function (input) {
+    var id = input.getAttribute("data-site");
+    input.checked = sites[id] !== false;
+  });
+  showCss();
 }
 
 fields.forEach(function (key) {
@@ -55,16 +74,12 @@ document.getElementById("siteCss").addEventListener("change", saveCss);
 document.getElementById("siteCss").addEventListener("blur", saveCss);
 
 chrome.storage.local.get(null, function (stored) {
-  var merged = Object.assign({}, defaults, stored || {});
-  merged.sites = Object.assign({}, defaults.sites, (stored && stored.sites) || {});
-  cssDraft = Object.assign({}, defaults.siteCss, (stored && stored.siteCss) || {});
-  fields.forEach(function (key) {
-    document.getElementById(key).checked = !!merged[key];
+  applyStored(stored);
+});
+
+chrome.storage.onChanged.addListener(function (changes, area) {
+  if (area !== "local") return;
+  chrome.storage.local.get(null, function (stored) {
+    applyStored(stored);
   });
-  document.getElementById("theme").value = themeIds[merged.theme] ? merged.theme : defaults.theme;
-  document.querySelectorAll("[data-site]").forEach(function (input) {
-    var id = input.getAttribute("data-site");
-    input.checked = merged.sites[id] !== false;
-  });
-  showCss();
 });

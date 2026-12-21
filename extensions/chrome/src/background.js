@@ -1,4 +1,4 @@
-importScripts("shared/defaults.js");
+if (typeof importScripts === "function") importScripts("shared/defaults.js");
 
 chrome.runtime.onInstalled.addListener(function () {
   var defaults = globalThis.OCS_DEFAULTS;

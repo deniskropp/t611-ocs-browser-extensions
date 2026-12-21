@@ -81,7 +81,7 @@ export function probeAttributes(id: SiteId): Record<string, string> {
     case "claude":
       return { "data-testid": "assistant-message" };
     case "gemini":
-      return { "data-message-author-role": "model" };
+      return {};
   }
 }
 

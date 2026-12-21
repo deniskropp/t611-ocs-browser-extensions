@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { createElement, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import * as Switch from "@radix-ui/react-switch";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { ADAPTERS, adapterById, closestEditable, findMessageRoots, probeAttributes, type SiteId } from "@/lib/ocs/adapters";
@@ -24,6 +24,19 @@ function nextVisible(sections: OcsSection[], from: number, dir: 1 | -1, showUnkn
     if (sections[index].known || showUnknown) return index;
   }
   return from;
+}
+
+function MessageRoot({
+  site,
+  className,
+  children,
+}: {
+  site: SiteId;
+  className: string;
+  children: ReactNode;
+}) {
+  const tag = site === "gemini" ? "message-content" : "div";
+  return createElement(tag, { ...probeAttributes(site), className }, children);
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -322,8 +335,8 @@ export function Workbench() {
             <div className="flex justify-end">
               <p className="max-w-[85%] rounded-lg bg-surface-2 px-3 py-2 text-sm leading-relaxed">{fixture.prompt}</p>
             </div>
-            <div
-              {...probeAttributes(site)}
+            <MessageRoot
+              site={site}
               className="min-w-0 rounded-lg border border-border bg-bg px-3 py-3 sm:px-4"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -358,7 +371,7 @@ export function Workbench() {
                   <pre className="font-mono text-sm leading-relaxed whitespace-pre-wrap">{text}</pre>
                 </>
               )}
-            </div>
+            </MessageRoot>
           </div>
           <p className="border-t border-border px-4 py-3 font-mono text-xs text-muted">{status}</p>
         </section>

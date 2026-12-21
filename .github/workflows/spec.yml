@@ -33,3 +33,5 @@ jobs:
           node --check extensions/chrome/src/content/content.js
           node --check extensions/chrome/src/popup/popup.js
           node -e "JSON.parse(require('fs').readFileSync('extensions/chrome/manifest.json','utf8'))"
+          node --check scripts/pack-extension.mjs
+          node scripts/pack-extension.mjs --check
