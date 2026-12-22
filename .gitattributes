@@ -1,0 +1,2 @@
+# GitHub Agentic Workflows compiled lock files
+.github/workflows/*.lock.yml linguist-generated=true
