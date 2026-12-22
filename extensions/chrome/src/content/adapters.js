@@ -9,8 +9,11 @@
       label: "Grok",
       hosts: ["grok.com", "grok.x.ai"],
       selectors: [
+        '[data-testid="assistant-message"]',
+        '[data-testid="user-message"]',
         '[data-testid="message"]',
         '[data-message-author-role="assistant"]',
+        '[role="article"]',
         "article"
       ]
     },

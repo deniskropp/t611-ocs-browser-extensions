@@ -28,8 +28,11 @@ export const ADAPTERS: readonly SiteAdapter[] = [
     label: "Grok",
     hosts: ["grok.com", "grok.x.ai"],
     selectors: [
+      '[data-testid="assistant-message"]',
+      '[data-testid="user-message"]',
       '[data-testid="message"]',
       '[data-message-author-role="assistant"]',
+      '[role="article"]',
       "article",
     ],
   },
@@ -135,7 +138,7 @@ export function siteIdFromHost(hostname: string): SiteId | null {
 export function probeAttributes(id: SiteId): Record<string, string> {
   switch (id) {
     case "grok":
-      return { "data-testid": "message", "data-message-author-role": "assistant" };
+      return { "data-testid": "assistant-message", role: "article" };
     case "chatgpt":
       return { "data-message-author-role": "assistant" };
     case "claude":

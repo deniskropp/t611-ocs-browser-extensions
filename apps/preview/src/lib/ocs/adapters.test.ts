@@ -24,6 +24,6 @@ describe("siteIdFromHost", () => {
 describe("probeAttributes", () => {
   it("stamps Gemini with no fallback author-role so the workbench can use message-content", () => {
     assert.deepEqual(probeAttributes("gemini"), {});
-    assert.equal(probeAttributes("grok")["data-testid"], "message");
+    assert.equal(probeAttributes("grok")["data-testid"], "assistant-message");
   });
 });

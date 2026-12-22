@@ -32,7 +32,7 @@ type SiteAdapter = {
 
 | id | hosts | selectors (in order) |
 |---|---|---|
-| `grok` | `grok.com`, `grok.x.ai` | `[data-testid="message"]`, `[data-message-author-role="assistant"]`, `article` |
+| `grok` | `grok.com`, `grok.x.ai` | `[data-testid="assistant-message"]`, `[data-testid="user-message"]`, `[data-testid="message"]`, `[data-message-author-role="assistant"]`, `[role="article"]`, `article` |
 | `chatgpt` | `chatgpt.com` | `[data-message-author-role="assistant"]`, `[data-testid^="conversation-turn"]`, `article` |
 | `claude` | `claude.ai` | `[data-testid="assistant-message"]`, `.font-claude-response`, `div.standard-markdown`, `article` |
 | `gemini` | `gemini.google.com` | `message-content`, `.model-response-text`, `[data-message-author-role="model"]`, `article` |
