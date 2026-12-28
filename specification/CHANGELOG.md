@@ -2,8 +2,11 @@
 
 ## 1.1.0-draft — 2026-12-28
 
-- P-9 accepted: 06 is normative. `⫻x-t611/fold` starts listed types folded in that message. `⫻x-t611/version` warns on MAJOR mismatch. `export:kl` stays in 09. ADR 0010.
+- P-9 accepted: 06 is normative. `⫻x-t611/fold` starts listed types folded in that message. `⫻x-t611/version` warns on MAJOR mismatch. `export:kl` stays in 09. ADR 0011.
 - C2 Playwright path covers saved Grok and ChatGPT host fixtures, including drift fixtures that drop the primary selectors.
+- Added optional MCP native messaging bridge rules in 10 (ADR 0010). Transport is OS native messaging plus a user-private socket; no TCP ports.
+- Settings: `mcpBridgeEnabled`, `mcpAllowedActions`, and `mcpAllowedSites` default to deny-all (S-6).
+- `nativeMessaging` is an optional permission, requested only when the user enables the bridge. Core display stays zero-network.
 - t333 canon unchanged: only U+2AFB opens a section.
 
 ## 1.0.0-draft — 2026-12-21

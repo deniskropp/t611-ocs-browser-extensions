@@ -8,7 +8,7 @@
 <body>
   <header>
     <h1>OCS/Display</h1>
-    <span>1.0.0</span>
+    <span>1.1.0</span>
   </header>
   <label class="row"><input type="checkbox" id="enabled"> Highlight sections</label>
   <label class="row"><input type="checkbox" id="outlineOpen"> Outline open</label>
@@ -54,6 +54,26 @@
     <textarea id="siteCss" rows="5" spellcheck="false" placeholder="Optional CSS for the selected site only"></textarea>
   </label>
   <p class="stack"><button type="button" id="openSidePanel">Open side panel</button></p>
+  <p class="sites">MCP bridge</p>
+  <label class="row"><input type="checkbox" id="mcpBridgeEnabled"> Enable local MCP bridge</label>
+  <p class="hint" id="mcpStatus">Bridge off. Chat text stays in the browser until you opt in.</p>
+  <p class="sites">MCP actions</p>
+  <label class="row"><input type="checkbox" data-mcp-action="status"> Status</label>
+  <label class="row"><input type="checkbox" data-mcp-action="list_tabs"> List tabs</label>
+  <label class="row"><input type="checkbox" data-mcp-action="get_outline"> Outline</label>
+  <label class="row"><input type="checkbox" data-mcp-action="get_parse"> Parse results</label>
+  <label class="row"><input type="checkbox" data-mcp-action="search_index"> Search index</label>
+  <p class="sites">MCP sites</p>
+  <label class="row"><input type="checkbox" data-mcp-site="grok"> Grok</label>
+  <label class="row"><input type="checkbox" data-mcp-site="chatgpt"> ChatGPT</label>
+  <label class="row"><input type="checkbox" data-mcp-site="claude"> Claude</label>
+  <label class="row"><input type="checkbox" data-mcp-site="gemini"> Gemini</label>
+  <label class="row"><input type="checkbox" data-mcp-site="deepseek"> DeepSeek</label>
+  <label class="row"><input type="checkbox" data-mcp-site="openwebui"> Open WebUI</label>
+  <label class="row"><input type="checkbox" data-mcp-site="librechat"> LibreChat</label>
+  <label class="row"><input type="checkbox" data-mcp-site="perplexity"> Perplexity</label>
+  <label class="row"><input type="checkbox" data-mcp-site="mistral"> Mistral</label>
+  <label class="row"><input type="checkbox" data-mcp-site="typingmind"> TypingMind</label>
   <p class="sites">Section index</p>
   <label class="stack">
     <input type="search" id="indexQuery" placeholder="Search indexed headers" spellcheck="false">

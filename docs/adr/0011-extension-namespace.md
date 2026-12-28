@@ -1,4 +1,4 @@
-# ADR 0010 · Extension namespace
+# ADR 0011 · Extension namespace
 
 **Status:** accepted  
 **Proposal:** P-9  

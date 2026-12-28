@@ -9,5 +9,6 @@ playwright-report/
 test-results/
 apps/preview/playwright-report/
 apps/preview/test-results/
+integrations/mcp-bridge/bin/
 .project_id
 .github_repo
