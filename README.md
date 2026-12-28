@@ -31,7 +31,8 @@ A single source of truth structured for:
 
 ## Status
 
-- **v1.0.0** — Phase 4 scale surfaces: fence-aware parsing, split headers, session fold state, optional hosts, Side Panel index, VS Code parser, and KickLang export. Spec is 1.0.0-draft.
+- **v1.1.0** — Optional MCP native messaging bridge for live Display state. Deny-all until the user opts in. Spec is 1.1.0-draft.
+- **v1.0.0** — Phase 4 scale surfaces: fence-aware parsing, split headers, session fold state, optional hosts, Side Panel index, VS Code parser, and KickLang export.
 - **v0.3.0** — Phase 3 complete: OCS theme presets, nested scope paths, copy/export, optional OCS mode overlay, and per-site CSS. Display-contract hardening landed in PR #5.
 - **v0.2.0** (from t611) — Phase 2: full section parser, collapse/expand, site adapters, keyboard shortcuts, persistent settings.
 - Canonical monorepo established 2026-12-01.

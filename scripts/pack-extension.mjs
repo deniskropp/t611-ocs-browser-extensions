@@ -29,7 +29,7 @@ function readManifest() {
 function firefoxManifest(chromeManifest) {
   const next = structuredClone(chromeManifest);
   next.background = {
-    scripts: ["src/shared/defaults.js", "src/background.js"],
+    scripts: ["src/shared/defaults.js", "src/mcp-policy.js", "src/mcp-bridge.js", "src/background.js"],
   };
   next.browser_specific_settings = {
     gecko: {
@@ -51,6 +51,8 @@ function assertTree(manifest) {
   const required = [
     "manifest.json",
     "src/background.js",
+    "src/mcp-policy.js",
+    "src/mcp-bridge.js",
     "src/shared/defaults.js",
     "src/content/parser.js",
     "src/content/export.js",
@@ -78,6 +80,9 @@ function assertTree(manifest) {
   const background = fs.readFileSync(path.join(chromeDir, "src/background.js"), "utf8");
   if (!background.includes('typeof importScripts === "function"')) {
     throw new Error("background.js must guard importScripts for Firefox");
+  }
+  if (!background.includes("mcp-bridge.js") || !background.includes("mcp-policy.js")) {
+    throw new Error("background.js must load the MCP policy and bridge scripts");
   }
 }
 

@@ -1,4 +1,6 @@
-if (typeof importScripts === "function") importScripts("shared/defaults.js");
+if (typeof importScripts === "function") {
+  importScripts("shared/defaults.js", "mcp-policy.js", "mcp-bridge.js");
+}
 
 if (chrome.storage && chrome.storage.session && chrome.storage.session.setAccessLevel) {
   chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS" }).catch(function () {});
@@ -15,6 +17,8 @@ function openIndex() {
     open.onerror = function () { reject(open.error); };
   });
 }
+
+globalThis.ocsOpenIndex = openIndex;
 
 chrome.runtime.onMessage.addListener(function (message, _sender, sendResponse) {
   if (!message || (message.type !== "ocs-index" && message.type !== "ocs-index-query")) return;
@@ -114,7 +118,50 @@ chrome.runtime.onInstalled.addListener(function () {
       theme: current.theme !== undefined ? current.theme : defaults.theme,
       overlayEnabled: current.overlayEnabled !== undefined ? current.overlayEnabled : defaults.overlayEnabled,
       sites: Object.assign({}, defaults.sites, current.sites || {}),
-      siteCss: Object.assign({}, defaults.siteCss, current.siteCss || {})
+      siteCss: Object.assign({}, defaults.siteCss, current.siteCss || {}),
+      mcpBridgeEnabled: current.mcpBridgeEnabled !== undefined ? current.mcpBridgeEnabled : defaults.mcpBridgeEnabled,
+      mcpAllowedSites: Object.assign({}, defaults.mcpAllowedSites, current.mcpAllowedSites || {}),
+      mcpAllowedActions: Object.assign({}, defaults.mcpAllowedActions, current.mcpAllowedActions || {})
     });
   });
 });
+
+chrome.runtime.onMessage.addListener(function (message, _sender, sendResponse) {
+  if (!message || (message.type !== "ocs-mcp-status" && message.type !== "ocs-mcp-sync")) return;
+  var bridge = globalThis.ocsMcpBridge;
+  if (!bridge) {
+    sendResponse({ enabled: false, connected: false, permission: false });
+    return;
+  }
+  var work = message.type === "ocs-mcp-sync" ? bridge.sync() : Promise.resolve();
+  work.then(function () { return bridge.status(); }).then(sendResponse).catch(function () {
+    sendResponse({ enabled: false, connected: false, permission: false });
+  });
+  return true;
+});
+
+if (chrome.storage && chrome.storage.onChanged) {
+  chrome.storage.onChanged.addListener(function (changes, area) {
+    if (area !== "local") return;
+    if (!changes.mcpBridgeEnabled && !changes.mcpAllowedSites && !changes.mcpAllowedActions) return;
+    if (globalThis.ocsMcpBridge) globalThis.ocsMcpBridge.sync();
+  });
+}
+
+if (chrome.permissions && chrome.permissions.onAdded) {
+  chrome.permissions.onAdded.addListener(function (perms) {
+    var granted = (perms && perms.permissions) || [];
+    if (granted.indexOf("nativeMessaging") !== -1 && globalThis.ocsMcpBridge) {
+      globalThis.ocsMcpBridge.sync();
+    }
+  });
+  chrome.permissions.onRemoved.addListener(function (perms) {
+    var removed = (perms && perms.permissions) || [];
+    if (removed.indexOf("nativeMessaging") !== -1) {
+      chrome.storage.local.set({ mcpBridgeEnabled: false });
+      if (globalThis.ocsMcpBridge) globalThis.ocsMcpBridge.disconnect();
+    }
+  });
+}
+
+if (globalThis.ocsMcpBridge) globalThis.ocsMcpBridge.sync();

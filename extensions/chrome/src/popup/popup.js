@@ -32,6 +32,36 @@ function saveCss() {
   write({ siteCss: Object.assign({}, cssDraft) });
 }
 
+function readMcpMap(attr, defaultsMap) {
+  var next = Object.assign({}, defaultsMap);
+  document.querySelectorAll("[" + attr + "]").forEach(function (input) {
+    next[input.getAttribute(attr)] = input.checked;
+  });
+  return next;
+}
+
+function renderMcpStatus(status) {
+  var el = document.getElementById("mcpStatus");
+  if (!el) return;
+  if (!status || !status.enabled) {
+    el.textContent = "Bridge off. Chat text stays in the browser until you opt in.";
+    return;
+  }
+  if (!status.permission) {
+    el.textContent = "Grant native messaging to connect the local host.";
+    return;
+  }
+  el.textContent = status.connected
+    ? "Native host connected. Only opted-in actions and sites are visible to MCP."
+    : "Bridge on, native host not connected. Install the host, then reload the extension.";
+}
+
+function refreshMcpStatus() {
+  chrome.runtime.sendMessage({ type: "ocs-mcp-status" }, function (status) {
+    renderMcpStatus(status);
+  });
+}
+
 function applyStored(stored) {
   var source = stored || {};
   cssDraft = Object.assign({}, defaults.siteCss, source.siteCss && typeof source.siteCss === "object" ? source.siteCss : {});
@@ -44,7 +74,17 @@ function applyStored(stored) {
     var id = input.getAttribute("data-site");
     input.checked = sites[id] !== false;
   });
+  document.getElementById("mcpBridgeEnabled").checked = source.mcpBridgeEnabled === true;
+  var mcpSites = Object.assign({}, defaults.mcpAllowedSites, source.mcpAllowedSites && typeof source.mcpAllowedSites === "object" ? source.mcpAllowedSites : {});
+  document.querySelectorAll("[data-mcp-site]").forEach(function (input) {
+    input.checked = mcpSites[input.getAttribute("data-mcp-site")] === true;
+  });
+  var mcpActions = Object.assign({}, defaults.mcpAllowedActions, source.mcpAllowedActions && typeof source.mcpAllowedActions === "object" ? source.mcpAllowedActions : {});
+  document.querySelectorAll("[data-mcp-action]").forEach(function (input) {
+    input.checked = mcpActions[input.getAttribute("data-mcp-action")] === true;
+  });
   showCss();
+  refreshMcpStatus();
 }
 
 fields.forEach(function (key) {
@@ -121,6 +161,37 @@ function queryIndex() {
 }
 
 document.getElementById("indexQuery").addEventListener("input", queryIndex);
+
+document.getElementById("mcpBridgeEnabled").addEventListener("change", function (event) {
+  var enabled = event.target.checked;
+  if (enabled && chrome.permissions && chrome.permissions.request) {
+    // Persist first: the permission prompt closes the popup, so the grant
+    // callback may never run. Background reconnects on permissions.onAdded.
+    write({ mcpBridgeEnabled: true });
+    chrome.permissions.request({ permissions: ["nativeMessaging"] }, function (granted) {
+      if (!granted) {
+        event.target.checked = false;
+        write({ mcpBridgeEnabled: false });
+      }
+      chrome.runtime.sendMessage({ type: "ocs-mcp-sync" }, refreshMcpStatus);
+    });
+    return;
+  }
+  write({ mcpBridgeEnabled: enabled });
+  chrome.runtime.sendMessage({ type: "ocs-mcp-sync" }, refreshMcpStatus);
+});
+
+document.querySelectorAll("[data-mcp-action]").forEach(function (input) {
+  input.addEventListener("change", function () {
+    write({ mcpAllowedActions: readMcpMap("data-mcp-action", defaults.mcpAllowedActions) });
+  });
+});
+
+document.querySelectorAll("[data-mcp-site]").forEach(function (input) {
+  input.addEventListener("change", function () {
+    write({ mcpAllowedSites: readMcpMap("data-mcp-site", defaults.mcpAllowedSites) });
+  });
+});
 
 chrome.storage.local.get(null, function (stored) {
   applyStored(stored);

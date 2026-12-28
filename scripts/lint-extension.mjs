@@ -17,7 +17,7 @@ const geckoId = process.env.OCS_GECKO_ID || "ocs-display@deniskropp.github.io";
 const chromeManifest = JSON.parse(fs.readFileSync(path.join(chromeDir, "manifest.json"), "utf8"));
 const firefoxManifest = structuredClone(chromeManifest);
 firefoxManifest.background = {
-  scripts: ["src/shared/defaults.js", "src/background.js"],
+  scripts: ["src/shared/defaults.js", "src/mcp-policy.js", "src/mcp-bridge.js", "src/background.js"],
 };
 firefoxManifest.browser_specific_settings = {
   gecko: {

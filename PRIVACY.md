@@ -13,6 +13,7 @@ OCS/Display (`extensions/chrome`) reads chat text only inside the page you alrea
 - It does not send chat text, settings, or analytics to a server.
 - It does not request a network host beyond the four flagship chat sites unless the user grants an optional host.
 - It requests `storage`, `sidePanel`, and `scripting`, plus the four flagship host permissions. Optional hosts stay off until the user grants them.
+- The optional MCP bridge stays off until the user enables it, grants `nativeMessaging`, and opts in each action and site. The bridge talks to a user-installed native host over OS stdio and a local socket. It opens no network ports.
 
 ## Permissions
 
@@ -23,5 +24,6 @@ OCS/Display (`extensions/chrome`) reads chat text only inside the page you alrea
 | `scripting` | Register the content script on optional hosts after the user grants them |
 | Host access to the four chat sites | Run the content script on those pages |
 | Optional host access | Run the content script on DeepSeek, Perplexity, Mistral, TypingMind, or local Open WebUI / LibreChat after a grant |
+| Optional `nativeMessaging` | Connect to the local MCP host after the user enables the bridge |
 
 This statement covers the unpacked and packaged extension. The public privacy URL is [PRIVACY.md](https://github.com/deniskropp/t611-ocs-browser-extensions/blob/main/PRIVACY.md).

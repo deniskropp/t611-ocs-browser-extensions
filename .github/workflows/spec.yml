@@ -28,6 +28,8 @@ jobs:
       - name: Chrome extension syntax
         run: |
           node --check extensions/chrome/src/background.js
+          node --check extensions/chrome/src/mcp-policy.js
+          node --check extensions/chrome/src/mcp-bridge.js
           node --check extensions/chrome/src/shared/defaults.js
           node --check extensions/chrome/src/content/parser.js
           node --check extensions/chrome/src/content/export.js
@@ -42,5 +44,9 @@ jobs:
           node --check scripts/pack-extension.mjs
           node --check scripts/lint-extension.mjs
           node --check extensions/chrome/src/sidepanel/sidepanel.js
+          node --check integrations/mcp-bridge/host.mjs
+          node --check integrations/mcp-bridge/protocol.mjs
+          node --check integrations/mcp-bridge/install.mjs
+          node --test integrations/mcp-bridge/*.test.mjs
           node scripts/pack-extension.mjs --check
           node scripts/lint-extension.mjs

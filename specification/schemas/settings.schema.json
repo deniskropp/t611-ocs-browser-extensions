@@ -23,6 +23,19 @@
       "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
       "additionalProperties": { "type": "boolean" },
       "default": { "grok": true, "chatgpt": true, "claude": true, "gemini": true }
+    },
+    "mcpBridgeEnabled": { "type": "boolean", "default": false },
+    "mcpAllowedActions": {
+      "type": "object",
+      "propertyNames": { "enum": ["status", "list_tabs", "get_outline", "get_parse", "search_index"] },
+      "additionalProperties": { "type": "boolean" },
+      "default": { "status": false, "list_tabs": false, "get_outline": false, "get_parse": false, "search_index": false }
+    },
+    "mcpAllowedSites": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "type": "boolean" },
+      "default": { "grok": false, "chatgpt": false, "claude": false, "gemini": false }
     }
   }
 }

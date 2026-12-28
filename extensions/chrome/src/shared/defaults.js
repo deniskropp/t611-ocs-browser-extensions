@@ -20,6 +20,15 @@
       grok: "", chatgpt: "", claude: "", gemini: "",
       deepseek: "", openwebui: "", librechat: "",
       perplexity: "", mistral: "", typingmind: ""
+    },
+    mcpBridgeEnabled: false,
+    mcpAllowedSites: {
+      grok: false, chatgpt: false, claude: false, gemini: false,
+      deepseek: false, openwebui: false, librechat: false,
+      perplexity: false, mistral: false, typingmind: false
+    },
+    mcpAllowedActions: {
+      status: false, list_tabs: false, get_outline: false, get_parse: false, search_index: false
     }
   };
 

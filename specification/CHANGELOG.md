@@ -1,5 +1,12 @@
 # Specification changelog
 
+## 1.1.0-draft — 2026-12-28
+
+- Added optional MCP native messaging bridge rules in 10 (ADR 0010). Transport is OS native messaging plus a user-private socket; no TCP ports.
+- Settings: `mcpBridgeEnabled`, `mcpAllowedActions`, and `mcpAllowedSites` default to deny-all (S-6).
+- `nativeMessaging` is an optional permission, requested only when the user enables the bridge. Core display stays zero-network.
+- t333 canon unchanged: only U+2AFB opens a section.
+
 ## 1.0.0-draft — 2026-12-21
 
 - P-1 accepted: CommonMark fences and DOM `pre`/`code` never open a section. `fence-unaware` flipped to `fence-aware`. Added `tilde-fence`, `nested-fence`, and `unclosed-fence`. A 0.4 parser fails these vectors, so this is a MAJOR spec bump.
