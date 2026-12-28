@@ -2,7 +2,7 @@
 
 **Spec version:** 1.1.0-draft · **Canon:** t333 `2.4.0-draft` · **Status:** shipped with extension 1.1.0
 
-This directory is the normative contract for every OCS browser surface in this monorepo: the Chrome extension (`extensions/chrome/`), the preview app (`apps/preview/`) and future integrations. Format rules are inherited from [t333 `canon/SPEC.md`](https://github.com/deniskropp/t333/blob/main/canon/SPEC.md); this spec adds what t333 deliberately leaves open: how a browser parses, renders and lets a user navigate Space-format text.
+This directory is the normative contract for every OCS browser surface in this monorepo: the Chrome extension (`extensions/chrome/`), the preview app (`apps/preview/`), the Android browser (`apps/android/`), and future integrations. Format rules are inherited from [t333 `canon/SPEC.md`](https://github.com/deniskropp/t333/blob/main/canon/SPEC.md); this spec adds what t333 deliberately leaves open: how a browser parses, renders and lets a user navigate Space-format text.
 
 ## Documents
 

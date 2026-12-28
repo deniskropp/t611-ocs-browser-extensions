@@ -5,7 +5,7 @@
 | Level | Who | Requirements |
 |---|---|---|
 | **C1 Parser** | any implementation of 02 | passes every vector in `vectors/parser.vectors.json` for both option sets given; satisfies invariants I-1…I-8 on every vector |
-| **C2 Renderer** | extension content script, preview app message view | C1 + rules D-1…D-22 (03) + A-1…A-7 (04) |
+| **C2 Renderer** | extension content script, preview app message view, Android browser WebView | C1 + rules D-1…D-22 (03) + A-1…A-7 (04) |
 | **C3 Extension** | `extensions/chrome` | C2 + S-1…S-5 (05) + manifest/adapter consistency (A-3) |
 
 A surface claims a level in its README with the spec version, e.g. *"C3 · spec 0.4.0-draft"*.

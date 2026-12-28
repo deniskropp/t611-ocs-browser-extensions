@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OCS Display</string>
+    <string name="url_hint">Search or enter address</string>
+    <string name="go">Go</string>
+    <string name="back">Back</string>
+    <string name="forward">Forward</string>
+    <string name="reload">Reload</string>
+    <string name="home">Home</string>
+    <string name="outline">Outline</string>
+    <string name="settings">Display</string>
+    <string name="settings_title">OCS Display</string>
+    <string name="download_saved">Saved %1$s</string>
+    <string name="download_failed">Could not save export</string>
+</resources>

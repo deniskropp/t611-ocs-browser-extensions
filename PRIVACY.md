@@ -27,3 +27,12 @@ OCS/Display (`extensions/chrome`) reads chat text only inside the page you alrea
 | Optional `nativeMessaging` | Connect to the local MCP host after the user enables the bridge |
 
 This statement covers the unpacked and packaged extension. The public privacy URL is [PRIVACY.md](https://github.com/deniskropp/t611-ocs-browser-extensions/blob/main/PRIVACY.md).
+
+## Android browser
+
+The Android app in `apps/android/` loads pages in a WebView and runs OCS Display locally on those pages.
+
+- Settings and the section index stay in app-private storage.
+- Display highlighting, outline, copy, and export run on the device.
+- The app requests `INTERNET` so the built-in browser can open pages. Display itself sends no analytics and uploads no chat text.
+- Exports are written to app-private files.
