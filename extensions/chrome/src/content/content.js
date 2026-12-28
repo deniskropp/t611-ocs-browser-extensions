@@ -438,8 +438,19 @@
     originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
     globalThis.ocsHighlighter.highlightHeaders(el, settings.normalizeLegacy);
     globalThis.ocsHighlighter.sectionize(el, settings.collapseByDefault, { msgIndex: msgIndex });
+    var directives = globalThis.ocsParser.readDisplayDirectives
+      ? globalThis.ocsParser.readDisplayDirectives(parsedFor(el))
+      : { foldTypes: [], versionMismatch: false, version: "" };
+    if (globalThis.ocsHighlighter.applyDirectiveFolds) {
+      globalThis.ocsHighlighter.applyDirectiveFolds(el, directives.foldTypes);
+    }
     restoreFolds(el);
     ensureTools(el);
+    if (directives.versionMismatch) {
+      el.dataset.ocsSpecWarn = directives.version;
+    } else {
+      delete el.dataset.ocsSpecWarn;
+    }
     el.dataset.ocsProcessed = "true";
     el.dataset.ocsMsg = String(msgIndex);
     el.dataset.ocsStamp = el.textContent;

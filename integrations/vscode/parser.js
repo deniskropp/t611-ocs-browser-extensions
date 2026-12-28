@@ -8,6 +8,7 @@
  */
 (function (root) {
   var CANON_VERSION = "2.4.0-draft";
+  var SPEC_VERSION = "1.1.0-draft";
   var MARKER = "\u2AFB";
   var KNOWN_TYPES = new Set([
     "data", "cmd", "logic", "flow", "plan", "display",
@@ -248,8 +249,43 @@
     };
   }
 
+  function specMajor(version) {
+    var match = String(version || "").match(/^(\d+)/);
+    return match ? Number(match[1]) : null;
+  }
+
+  function readDisplayDirectives(parsed) {
+    var foldTypes = [];
+    var seen = {};
+    var version = "";
+    var sections = (parsed && parsed.sections) || [];
+    for (var i = 0; i < sections.length; i++) {
+      var section = sections[i];
+      if (!section || section.type !== "x-t611") continue;
+      if (section.scope === "fold") {
+        String(section.value || "").split(",").forEach(function (part) {
+          var type = String(part || "").trim().toLowerCase();
+          if (!type || seen[type]) return;
+          seen[type] = true;
+          foldTypes.push(type);
+        });
+      }
+      if (section.scope === "version" && !version) {
+        version = String(section.value || "").trim();
+      }
+    }
+    var producerMajor = specMajor(version);
+    var localMajor = specMajor(SPEC_VERSION);
+    return {
+      foldTypes: foldTypes,
+      version: version,
+      versionMismatch: producerMajor != null && localMajor != null && producerMajor !== localMajor
+    };
+  }
+
   root.ocsParser = {
     CANON_VERSION: CANON_VERSION,
+    SPEC_VERSION: SPEC_VERSION,
     MARKER: MARKER,
     KNOWN_TYPES: KNOWN_TYPES,
     isKnownType: isKnownType,
@@ -261,6 +297,7 @@
     isScopeAncestor: isScopeAncestor,
     parentIndex: parentIndex,
     nestSections: nestSections,
-    descendantIndexes: descendantIndexes
+    descendantIndexes: descendantIndexes,
+    readDisplayDirectives: readDisplayDirectives
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

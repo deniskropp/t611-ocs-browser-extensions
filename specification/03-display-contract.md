@@ -85,6 +85,8 @@ Shortcuts fire only with `Alt` and without `Ctrl`/`Meta`, and never while focus 
 - **D-20** When `overlayEnabled` is true, each processed message MAY open `#ocs-overlay`, a dialog that re-renders the saved original text from `ParseResult`. Escape and the Close control dismiss it. Focus moves to Close on open and returns to the opener on close. A folded overlay section shows a clamped body preview on hover and when focus is inside that section.
 - **D-21** Copy and export MUST emit U+2AFB, never a legacy sigil. Copy section emits `header` plus `body`. Copy message and plain-text export reconstruct from the parse result. Markdown export keeps the marker on each heading.
 - **D-22** `siteCss[adapterId]` is injected as `#ocs-site-css` for the matched site only, and only while the display is on. CSS for other sites MUST NOT be applied.
+- **D-23** `⫻x-t611/fold:<types>` starts sections of those types folded in that message. A later session fold record (P-7) replaces that initial state.
+- **D-24** `⫻x-t611/version:<semver>` MUST show a warning when the producer MAJOR differs from the display spec MAJOR. Rendering continues.
 
 ## 7. Known limitations (shipped)
 

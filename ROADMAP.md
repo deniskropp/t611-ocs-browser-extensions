@@ -2,8 +2,8 @@
 
 **Project:** t611-ocs-browser-extensions  
 **Version:** 1.0.0 (canonical monorepo)  
-**Date:** 2026-12-21  
-**Status:** v1.0.0. Spec is 1.0.0-draft. P-1 through P-5 and P-7 are accepted. P-3, P-6, and P-8 are ratified as shipped. Preview QA harness, D-17 bench, clean Firefox `web-ext lint`, optional hosts, Chrome Side Panel plus IndexedDB index, VS Code parser, and KickLang export are in the tree. Firefox id is `ocs-display@deniskropp.github.io` (ADR 0009). Store upload is not part of this stamp.
+**Date:** 2026-12-28  
+**Status:** v1.0.0. Spec is 1.1.0-draft. P-1 through P-9 are decided. P-3, P-6, and P-8 are ratified as shipped. Preview QA harness, D-17 bench, clean Firefox `web-ext lint`, optional hosts, Chrome Side Panel plus IndexedDB index, VS Code parser, KickLang export, host-selector probes, and the C2 Playwright path are in the tree. Firefox id is `ocs-display@deniskropp.github.io` (ADR 0009). Store upload is not part of this stamp.
 
 This revision reconciles the 2026-12-19 *Future Roadmaps Research* report (baselined on v0.2.0 / `ebea089`) against `main` after Phase 3 and the v0.3 hardening pass. Items the report listed as future work that PR #3 or PR #5 already shipped are marked done. Defects stay on the list only when they are still open in current source.
 
@@ -105,24 +105,24 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
 - User-authored custom site rules (`hostPattern` + selectors), stored locally, injected with on-demand optional host permissions.
 - Optional Chrome Built-in AI (Summarizer / Prompt API) behind feature detection. Core display stays zero-network.
 - MCP Native Messaging bridge (`integrations/mcp-bridge/`) over OS stdio. No open localhost HTTP/WS ports.
-- Playwright C2 conformance against saved host DOM fixtures (D-1–D-22, A-1–A-7, D-17).
+- Broader Playwright C2 coverage for the remaining D-1–D-22 rules beyond host discovery, highlighting, and fold directives.
 - Optional cloud connectors (Notion, Drive, Gists) behind OAuth and optional permissions, separate from N-3 display directives.
 - Further accessibility, dockable outline, print styles, and additional structured formats.
 
 ## 4. Technical Architecture (High-Level)
 
 - **Monorepo layout**
-  - `specification/` — living protocol and schema notes (1.0.0-draft)
+  - `specification/` — living protocol and schema notes (1.1.0-draft)
   - `extensions/chrome/` — Manifest V3 extension (v1.0.0)
   - `apps/preview/` — testing / QA app
   - `integrations/` — VS Code parser share and later adapters
-  - `docs/adr/` — decision records 0001–0009
+  - `docs/adr/` — decision records 0001–0010
 - **manifest.json** (Manifest V3) under `extensions/chrome/`
 - **Content scripts** — shared parser, export helpers, site adapters, highlighter + collapse + outline + overlay
 - **Popup** — settings, theme, overlay opt-in, per-site CSS
 - **Background service worker** — default seeding (`importScripts("shared/defaults.js")` on Chrome; `scripts/pack-extension.mjs` emits a Firefox event-page manifest)
 - **Preview app** — Vite workbench in `apps/preview/` for fixtures, adapters, and the reader
-- **CI** — `.github/workflows/spec.yml` runs `run-vectors.mjs` and preview tests on Node 22
+- **CI** — `.github/workflows/spec.yml` runs `run-vectors.mjs`, preview tests, and the C2 Playwright path on Node 22
 
 ## 5. Phased Roadmap
 
@@ -134,7 +134,7 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
 | 3.x | Display-contract hardening | D-2/D-4/D-6/D-14/D-16/D-19, parser totality, Node 22 CI, golden-vector parity for `parser.ts` | Done (PR #5) |
 | 3.x / 4.0 | Remaining polish and distribution | P-1/P-4/P-5, gecko id, privacy URL, QA harness, D-17, `web-ext lint` | Done (v1.0.0) |
 | 4 | Scale surfaces | P-2 split headers, P-7 fold state, optional hosts, Side Panel + IndexedDB, VS Code, `export:kl` | Done (v1.0.0) |
-| 5 | Ecosystem | Safari, custom site rules, optional Built-in AI, MCP Native Messaging, Playwright C2 | Later (v1.x+) |
+| 5 | Ecosystem | Safari, custom site rules, optional Built-in AI, MCP Native Messaging | Later (v1.x+) |
 
 ## 6. Non-Functional Requirements
 
@@ -166,16 +166,17 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
 5. Dual palettes stay. Overlay stays the centered modal, with search, type filters, and fold-all.
 6. Firefox id is `ocs-display@deniskropp.github.io`. Privacy URL is the GitHub `PRIVACY.md`. Optional hosts include Open WebUI, LibreChat, DeepSeek, Perplexity, Mistral, and TypingMind.
 7. **P-3** ratified as shipped nest rules (ADR 0001).
-8. Core display stays zero-network. `known` stays type-only. `export:kl` is specified and downloadable. P-9 `fold`/`version` directives stay proposed.
+8. Core display stays zero-network. `known` stays type-only. `export:kl` is specified and downloadable. **P-9** accepted: `fold` and `version` are normative (ADR 0010). Spec is 1.1.0-draft.
 9. **P-4** and **P-5** accepted (ADRs 0005–0006).
 
 ## 9. Next Immediate Actions
 
-1. Run `node specification/tools/run-vectors.mjs` after any parser change. Spec is 1.0.0-draft. Current result: 76/76.
-2. Local zips: `node scripts/pack-extension.mjs`. Firefox lint: `node scripts/lint-extension.mjs`.
-3. Store upload, Safari, custom site rules, Built-in AI, and MCP stay on the v1.x list.
+1. Run `node specification/tools/run-vectors.mjs` after any parser change. Spec is 1.1.0-draft. Current result: 76/76.
+2. After an adapter change, run `cd apps/preview && npm test && npm run test:c2`. Host fixtures live in `apps/preview/fixtures/hosts/`.
+3. Local zips: `node scripts/pack-extension.mjs`. Firefox lint: `node scripts/lint-extension.mjs`.
+4. Store upload stays a maintainer action with explicit consent. Safari, custom site rules, Built-in AI, and MCP stay on the v1.x list.
 
-Chrome source migration landed 2026-12-05 from `deniskropp/t611` at `8434c41`. `parser.js` was already that file and was left in place. The preview workbench landed the same day from t611-app `d59fdf9`. Phase 3 landed 2026-12-19 in this monorepo (PR #3, merge `cffaa74`). Display-contract hardening landed 2026-12-20 (PR #5, `0da3ad7`). This roadmap was reconciled against that `main` on 2026-12-21.
+Chrome source migration landed 2026-12-05 from `deniskropp/t611` at `8434c41`. `parser.js` was already that file and was left in place. The preview workbench landed the same day from t611-app `d59fdf9`. Phase 3 landed 2026-12-19 in this monorepo (PR #3, merge `cffaa74`). Display-contract hardening landed 2026-12-20 (PR #5, `0da3ad7`). Grok message-container selectors were updated on 2026-12-22. Overlay folded-section hover preview landed on 2026-12-28. P-9, host-selector probes, and the C2 Playwright path landed the same day. This roadmap was reconciled against that tree on 2026-12-28.
 
 ---
 

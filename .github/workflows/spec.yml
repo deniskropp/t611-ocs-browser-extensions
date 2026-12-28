@@ -25,6 +25,11 @@ jobs:
           npm test
           npm run typecheck
           npm run build
+      - name: C2 Playwright
+        working-directory: apps/preview
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:c2
       - name: Chrome extension syntax
         run: |
           node --check extensions/chrome/src/background.js

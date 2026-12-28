@@ -1,5 +1,11 @@
 # Specification changelog
 
+## 1.1.0-draft — 2026-12-28
+
+- P-9 accepted: 06 is normative. `⫻x-t611/fold` starts listed types folded in that message. `⫻x-t611/version` warns on MAJOR mismatch. `export:kl` stays in 09. ADR 0010.
+- C2 Playwright path covers saved Grok and ChatGPT host fixtures, including drift fixtures that drop the primary selectors.
+- t333 canon unchanged: only U+2AFB opens a section.
+
 ## 1.0.0-draft — 2026-12-21
 
 - P-1 accepted: CommonMark fences and DOM `pre`/`code` never open a section. `fence-unaware` flipped to `fence-aware`. Added `tilde-fence`, `nested-fence`, and `unclosed-fence`. A 0.4 parser fails these vectors, so this is a MAJOR spec bump.

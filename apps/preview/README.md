@@ -16,7 +16,9 @@ Auth, multiplayer, Vercel output, and `.grok` scaffolds were not imported. The p
 cd apps/preview
 npm install
 npm test
+npx playwright install chromium
+npm run test:c2
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. `npm run typecheck` and `npm run build` cover the Vite shell.
+Open `http://127.0.0.1:5173`. `npm run typecheck` and `npm run build` cover the Vite shell. Host DOM fixtures live in `fixtures/hosts/`. `npm test` runs the Grok/ChatGPT selector probe. `npm run test:c2` is the Playwright C2 path.

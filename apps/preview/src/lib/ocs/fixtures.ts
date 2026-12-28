@@ -151,6 +151,24 @@ export const FIXTURES: readonly Fixture[] = [
       "Scope and value come through as written.",
     ].join("\n"),
   },
+  {
+    id: "directives",
+    label: "Display directives",
+    prompt: "Apply x-t611 fold and version hints on this message.",
+    text: [
+      `${M}x-t611/fold:data`,
+      "Fold data sections in this message.",
+      "",
+      `${M}x-t611/version:1.1.0`,
+      "Producer targets the current display spec MAJOR.",
+      "",
+      `${M}data/obj:folded`,
+      "This data body starts folded.",
+      "",
+      `${M}cmd/exec:open`,
+      "This cmd body stays open.",
+    ].join("\n"),
+  },
 ];
 
 export function fixtureById(id: string): Fixture {

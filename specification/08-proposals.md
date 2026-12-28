@@ -14,7 +14,7 @@ Phase 3 implemented three of these in code and recorded ADRs. Formal ratificatio
 | **P-6** | Section ids | Give each section a stable id `ocs-<msgIndex>-<sectionIndex>-<type>` for deep links, copy-section and bookmarks. | MINOR | ratified as shipped positional ids · ADR 0002 |
 | **P-7** | Fold state | Persist manual fold state per message (keyed by a hash of the header list) in `chrome.storage.session`. | MINOR (new setting) | accepted · ADR 0008 |
 | **P-8** | Overlay mode | Optional overlay that re-renders the message from `ParseResult` instead of mutating host DOM, for hosts where D-2 restoration fights the framework. | new C2 profile | ratified as shipped centered modal · ADR 0003 |
-| **P-9** | `x-t611` namespace | Ratify 06 as normative, starting with `fold` and `version`. | MINOR | open · proposed |
+| **P-9** | `x-t611` namespace | Ratify 06 as normative, starting with `fold` and `version`. | MINOR | accepted · spec 1.1.0-draft · ADR 0010 |
 
 Open questions:
 

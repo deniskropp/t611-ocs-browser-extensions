@@ -5,5 +5,9 @@ dist-packages/
 .env.*
 .DS_Store
 *.log
+playwright-report/
+test-results/
+apps/preview/playwright-report/
+apps/preview/test-results/
 .project_id
 .github_repo

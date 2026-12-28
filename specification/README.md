@@ -1,6 +1,6 @@
 # OCS Browser Display — Specification
 
-**Spec version:** 1.0.0-draft · **Canon:** t333 `2.4.0-draft` · **Status:** shipped with extension 1.0.0
+**Spec version:** 1.1.0-draft · **Canon:** t333 `2.4.0-draft` · **Status:** shipped with extension 1.0.0
 
 This directory is the normative contract for every OCS browser surface in this monorepo: the Chrome extension (`extensions/chrome/`), the preview app (`apps/preview/`) and future integrations. Format rules are inherited from [t333 `canon/SPEC.md`](https://github.com/deniskropp/t333/blob/main/canon/SPEC.md); this spec adds what t333 deliberately leaves open: how a browser parses, renders and lets a user navigate Space-format text.
 
@@ -13,7 +13,7 @@ This directory is the normative contract for every OCS browser surface in this m
 | 03 | [Display contract](03-display-contract.md) | DOM output, classes, data attributes, idempotence, outline, keyboard, a11y | yes |
 | 04 | [Site adapters](04-site-adapters.md) | Adapter record, root discovery, exclusion rules, adding a site | yes |
 | 05 | [Settings](05-settings.md) | Settings record, defaults, storage keys, change semantics | yes |
-| 06 | [Extension namespace](06-extension-namespace.md) | `⫻x-t611/…` sections the display understands | proposed |
+| 06 | [Extension namespace](06-extension-namespace.md) | `⫻x-t611/…` sections the display understands | yes |
 | 07 | [Conformance](07-conformance.md) | Levels, test vectors, runner | yes |
 | 08 | [Proposals & open questions](08-proposals.md) | Changes that need a decision before they become normative | no |
 | 09 | [KickLang emission](09-export-kl.md) | `⫻x-t611/export:kl` local emission rules | yes |
@@ -34,7 +34,7 @@ node specification/tools/run-vectors.mjs path/to/parser.js
 - The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119 / RFC 8174.
 - `⫻` always means U+2AFB TRIPLE SOLIDUS BINARY RELATION. Documents MUST NOT write the marker as `××`, `×` or `⨻`.
 - Each normative rule carries an ID (`G-3`, `D-7`, …). Tests, code comments and ADRs cite rules by ID.
-- "Shipped" describes current behaviour of `extensions/chrome` v1.0.0. Where shipped behaviour differs from the target, the gap is listed in [08](08-proposals.md), never silently changed.
+- "Shipped" describes current behaviour of `extensions/chrome` v1.0.0 under spec 1.1.0-draft. Where shipped behaviour differs from the target, the gap is listed in [08](08-proposals.md), never silently changed.
 
 ## Versioning
 

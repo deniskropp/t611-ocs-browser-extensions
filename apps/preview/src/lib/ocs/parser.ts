@@ -1,5 +1,6 @@
 import {
   CANON_VERSION,
+  SPEC_VERSION,
   ESCAPED_MARKER_RE,
   HEADER_RE,
   LEGACY_HEADER_RE,
@@ -240,5 +241,43 @@ export function parseOcsMessage(
     malformed,
     escapedMarker,
     canon: CANON_VERSION,
+  };
+}
+
+function specMajor(version: string): number | null {
+  const match = String(version || "").match(/^(\d+)/);
+  return match ? Number(match[1]) : null;
+}
+
+export type DisplayDirectives = {
+  foldTypes: string[];
+  version: string;
+  versionMismatch: boolean;
+};
+
+export function readDisplayDirectives(parsed: Pick<ParseResult, "sections"> | null | undefined): DisplayDirectives {
+  const foldTypes: string[] = [];
+  const seen = new Set<string>();
+  let version = "";
+  for (const section of parsed?.sections ?? []) {
+    if (section.type !== "x-t611") continue;
+    if (section.scope === "fold") {
+      for (const part of String(section.value || "").split(",")) {
+        const type = part.trim().toLowerCase();
+        if (!type || seen.has(type)) continue;
+        seen.add(type);
+        foldTypes.push(type);
+      }
+    }
+    if (section.scope === "version" && !version) {
+      version = String(section.value || "").trim();
+    }
+  }
+  const producerMajor = specMajor(version);
+  const localMajor = specMajor(SPEC_VERSION);
+  return {
+    foldTypes,
+    version,
+    versionMismatch: producerMajor != null && localMajor != null && producerMajor !== localMajor,
   };
 }

@@ -14,6 +14,9 @@ function message(sections: number): string {
 describe("D-17 parse budget", () => {
   it("parses 50 messages of 20 sections under 16 ms", () => {
     const texts = Array.from({ length: 50 }, () => message(20));
+    for (const text of texts) {
+      nestSections(parseOcsMessage(text).sections);
+    }
     const start = performance.now();
     for (const text of texts) {
       const parsed = parseOcsMessage(text);

@@ -28,7 +28,7 @@ type SiteAdapter = {
 - **A-6** Exclude elements inside the outline UI, inside `textarea, input, select, form`, or inside a `contenteditable` ancestor other than the element itself (the composer).
 - **A-7** **Innermost wins:** drop any candidate that contains another candidate. This keeps a turn wrapper and its markdown body from both being rendered.
 
-## 4. Shipped table (v0.2.0)
+## 4. Shipped table (v1.0.0)
 
 | id | hosts | selectors (in order) |
 |---|---|---|
@@ -43,7 +43,7 @@ A new adapter is a MINOR change and MUST ship together with:
 
 1. the table entry and a default `true` in `Settings.sites` (05);
 2. manifest `matches` + `host_permissions` (A-3);
-3. a saved DOM fixture of one assistant message under `apps/preview/` fixtures, rendered in the preview app;
+3. a saved DOM fixture of one assistant message under `apps/preview/fixtures/hosts/`, covered by the host-selector probe and the C2 Playwright path;
 4. a popup toggle.
 
 Selectors SHOULD target stable attributes (`data-testid`, `data-message-author-role`) before class names, and SHOULD end with a generic fallback (`article`).

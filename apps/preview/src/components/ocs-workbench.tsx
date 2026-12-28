@@ -6,7 +6,7 @@ import { ADAPTERS, adapterById, closestEditable, findMessageRoots, probeAttribut
 import { CANON_VERSION } from "@/lib/ocs/canon";
 import { copyText, download, sectionText, stamp, toKickLang, toMarkdown, toPlain } from "@/lib/ocs/export";
 import { fixtureById, FIXTURES } from "@/lib/ocs/fixtures";
-import { descendantIndexes, nestSections, parseOcsMessage, sectionLabel, type OcsSection, type ParseResult } from "@/lib/ocs/parser";
+import { descendantIndexes, nestSections, parseOcsMessage, readDisplayDirectives, sectionLabel, type OcsSection, type ParseResult } from "@/lib/ocs/parser";
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -116,8 +116,12 @@ export function Workbench() {
   }, [settings.siteCss, site, siteOn]);
 
   useEffect(() => {
+    const directives = readDisplayDirectives(parsed);
+    const foldTypes = new Set(directives.foldTypes);
     setCollapsed(
-      settings.collapseByDefault ? new Set(parsed.sections.map((_, index) => index)) : new Set(),
+      settings.collapseByDefault
+        ? new Set(parsed.sections.map((_, index) => index))
+        : new Set(parsed.sections.flatMap((section, index) => (foldTypes.has(section.type) ? [index] : []))),
     );
     setActive((current) => {
       const first = parsed.sections.findIndex((section) => section.known || settings.showUnknown);
@@ -296,7 +300,7 @@ export function Workbench() {
             <p className="text-sm text-muted">Space-format sections, readable.</p>
           </div>
         </div>
-        <p className="font-mono text-xs text-muted">1.0.0 · spec 1.0.0-draft</p>
+        <p className="font-mono text-xs text-muted">1.0.0 · spec 1.1.0-draft</p>
       </header>
 
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
@@ -373,6 +377,11 @@ export function Workbench() {
                   </div>
                 ) : null}
               </div>
+              {siteOn && readDisplayDirectives(parsed).versionMismatch ? (
+                <p className="mb-3 text-sm text-muted" role="status">
+                  Producer spec {readDisplayDirectives(parsed).version} differs in MAJOR from this display.
+                </p>
+              ) : null}
               {siteOn ? (
                 <Reader
                   preamble={parsed.preamble}

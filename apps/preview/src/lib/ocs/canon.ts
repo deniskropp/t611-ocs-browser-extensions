@@ -1,6 +1,9 @@
 /** t333 `canon/VERSION`. Notation rules are SPEC §2 and are unchanged in this draft. */
 export const CANON_VERSION = "2.4.0-draft";
 
+/** Browser display spec. Independent of the t333 canon version. */
+export const SPEC_VERSION = "1.1.0-draft";
+
 /** Exclusive section marker: U+2AFB. */
 export const MARKER = "\u2AFB";
 

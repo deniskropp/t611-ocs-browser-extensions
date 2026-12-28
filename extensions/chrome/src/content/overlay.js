@@ -171,10 +171,23 @@
     }
     hiddenTypes = {};
     renderFilters(result.sections);
+    var directives = root.ocsParser.readDisplayDirectives
+      ? root.ocsParser.readDisplayDirectives(result)
+      : { foldTypes: [], versionMismatch: false, version: "" };
+    var foldWanted = {};
+    (directives.foldTypes || []).forEach(function (type) { foldWanted[type] = true; });
+    if (directives.versionMismatch) {
+      var warn = document.createElement("p");
+      warn.className = "ocs-overlay-spec-warn";
+      warn.setAttribute("role", "status");
+      warn.textContent = "Producer spec " + directives.version + " differs in MAJOR from this display.";
+      host.appendChild(warn);
+    }
     result.sections.forEach(function (section, index) {
       var info = nest[index] || { depth: 0 };
       var wrap = document.createElement("section");
-      wrap.className = "ocs-section" + (state.collapseByDefault ? " ocs-collapsed" : "");
+      var folded = state.collapseByDefault || !!foldWanted[section.type];
+      wrap.className = "ocs-section" + (folded ? " ocs-collapsed" : "");
       wrap.dataset.ocsType = section.type;
       wrap.dataset.ocsDepth = String(info.depth);
       wrap.dataset.ocsIndex = String(index);

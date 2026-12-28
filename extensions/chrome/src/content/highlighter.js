@@ -439,11 +439,24 @@
     applyNest(messageEl);
   }
 
+  function applyDirectiveFolds(messageEl, foldTypes) {
+    var wanted = {};
+    (foldTypes || []).forEach(function (type) {
+      wanted[String(type || "").toLowerCase()] = true;
+    });
+    if (!Object.keys(wanted).length) return;
+    sectionsOf(messageEl).forEach(function (section) {
+      var type = String(section.dataset.ocsType || "").toLowerCase();
+      if (wanted[type]) setCollapsed(section, true);
+    });
+  }
+
   root.ocsHighlighter = {
     highlightHeaders: highlightHeaders,
     sectionize: sectionize,
     setCollapsed: setCollapsed,
     applyNest: applyNest,
+    applyDirectiveFolds: applyDirectiveFolds,
     sectionFromDom: sectionFromDom,
     sectionsOf: sectionsOf,
     unwrapRoot: unwrapRoot,

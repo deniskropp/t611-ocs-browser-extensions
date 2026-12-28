@@ -526,9 +526,22 @@ html.ocs-display-off #ocs-toast {
 }
 
 .ocs-overlay-preamble,
-.ocs-overlay-empty {
+.ocs-overlay-empty,
+.ocs-overlay-spec-warn {
   color: var(--ocs-muted);
   margin: 0 0 0.75em;
+}
+
+[data-ocs-spec-warn]::before {
+  content: "Producer spec " attr(data-ocs-spec-warn) " differs in MAJOR from this display.";
+  display: block;
+  color: var(--ocs-muted);
+  font-size: 12px;
+  margin: 0 0 0.5em;
+}
+
+html.ocs-display-off [data-ocs-spec-warn]::before {
+  content: none;
 }
 
 .ocs-overlay-body .ocs-section-header {
