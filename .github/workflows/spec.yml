@@ -55,3 +55,19 @@ jobs:
           node --test integrations/mcp-bridge/*.test.mjs
           node scripts/pack-extension.mjs --check
           node scripts/lint-extension.mjs
+      - name: Android Display inject
+        working-directory: apps/preview
+        run: node ../../apps/android/scripts/test-display.mjs
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Assemble and unit test
+        working-directory: apps/android
+        run: ./gradlew assembleDebug testDebugUnitTest --stacktrace

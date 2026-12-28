@@ -4,6 +4,7 @@ Cross-platform adapters, export targets, and other extensions beyond the primary
 
 - `vscode/` — editor command that shares the C1 parser with `extensions/chrome`.
 - `mcp-bridge/` — optional MCP native messaging bridge. OS stdio plus a local socket; no TCP ports. Deny-all until the user opts in.
+- `../apps/android/` — Android WebView browser. OCS Display is the core renderer; Chrome content scripts are copied in at build time.
 
 ## Planned / Possible
 

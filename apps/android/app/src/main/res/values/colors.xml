@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ocs_bg">#0E1116</color>
+    <color name="ocs_fg">#E6EDF3</color>
+    <color name="ocs_muted">#8B949E</color>
+    <color name="ocs_accent">#E3B341</color>
+    <color name="ocs_bar">#161B22</color>
+    <color name="ocs_border">#30363D</color>
+</resources>
