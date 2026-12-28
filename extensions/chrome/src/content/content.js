@@ -589,4 +589,60 @@
     var rootEl = section && section.closest("[data-ocs-processed]");
     if (rootEl) setTimeout(function () { saveFolds(rootEl); }, 0);
   }, true);
+
+  function outlineFromParsed(parsed) {
+    var nested = globalThis.ocsParser.nestSections(parsed.sections);
+    return parsed.sections.map(function (section, index) {
+      var nest = nested[index] || { depth: 0 };
+      return {
+        index: index,
+        type: section.type,
+        scope: section.scope,
+        value: section.value,
+        label: globalThis.ocsParser.sectionLabel(section),
+        known: section.known,
+        depth: nest.depth
+      };
+    });
+  }
+
+  function snapshotRoots() {
+    var processed = Array.prototype.slice.call(document.querySelectorAll("[data-ocs-processed]"));
+    if (processed.length) return processed;
+    var id = currentSiteId();
+    var adapter = (id && globalThis.ocsAdapters.adapterById(id)) || globalThis.ocsAdapters.ADAPTERS[0];
+    return globalThis.ocsAdapters.findMessageRoots(document, adapter, undefined, {
+      normalizeLegacy: settings.normalizeLegacy
+    }).map(function (hit) { return hit.el; });
+  }
+
+  function mcpSnapshot(options) {
+    var includeParse = !!(options && options.includeParse);
+    var wanted = options && options.msgIndex;
+    var roots = snapshotRoots();
+    var messages = [];
+    roots.forEach(function (el, index) {
+      var msgIndex = el.dataset && el.dataset.ocsMsg != null ? Number(el.dataset.ocsMsg) : index;
+      if (wanted != null && Number(wanted) !== msgIndex) return;
+      var parsed = parsedFor(el);
+      var row = {
+        msgIndex: msgIndex,
+        outline: outlineFromParsed(parsed)
+      };
+      if (includeParse) row.parse = parsed;
+      messages.push(row);
+    });
+    return {
+      host: location.hostname,
+      path: location.pathname,
+      title: document.title || "",
+      messages: messages
+    };
+  }
+
+  chrome.runtime.onMessage.addListener(function (message, _sender, sendResponse) {
+    if (!message || message.type !== "ocs-mcp-snapshot") return;
+    sendResponse(mcpSnapshot(message));
+    return true;
+  });
 })();
