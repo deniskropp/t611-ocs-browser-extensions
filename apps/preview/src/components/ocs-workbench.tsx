@@ -584,6 +584,7 @@ function Reader({
   nest,
   collapsed,
   active,
+  hoverPreview = false,
   onToggle,
   onActivate,
   onCopy,
@@ -593,6 +594,7 @@ function Reader({
   nest: ReturnType<typeof nestSections>;
   collapsed: Set<number>;
   active: number;
+  hoverPreview?: boolean;
   onToggle: (index: number) => void;
   onActivate: (index: number) => void;
   onCopy: (section: OcsSection) => void;
@@ -651,7 +653,13 @@ function Reader({
                 Copy
               </button>
             </div>
-            {folded ? null : section.body ? (
+            {folded ? (
+              hoverPreview && section.body ? (
+                <div className="ocs-overlay-hover-preview px-3 pb-3 font-mono text-sm leading-relaxed whitespace-pre-wrap text-muted" aria-hidden="true">
+                  {section.body}
+                </div>
+              ) : null
+            ) : section.body ? (
               <div className="px-3 pb-3 font-mono text-sm leading-relaxed whitespace-pre-wrap">{section.body}</div>
             ) : null}
           </div>
@@ -717,6 +725,7 @@ function Overlay({
             nest={nest}
             collapsed={collapsed}
             active={-1}
+            hoverPreview
             onToggle={onToggle}
             onActivate={() => undefined}
             onCopy={onCopySection}

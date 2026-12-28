@@ -94,6 +94,12 @@
     return root.ocsParser.parseOcsMessage(state.text, { normalizeLegacy: state.normalizeLegacy });
   }
 
+  function syncSectionPreview(section) {
+    var folded = section.classList.contains("ocs-collapsed");
+    var body = section.querySelector(".ocs-section-body");
+    if (body) body.setAttribute("aria-hidden", folded ? "true" : "false");
+  }
+
   function foldAll(folded) {
     if (!overlay) return;
     Array.prototype.forEach.call(overlay.querySelectorAll(".ocs-overlay-body .ocs-section"), function (section) {
@@ -103,6 +109,7 @@
         button.textContent = folded ? "\u25B8" : "\u25BE";
         button.setAttribute("aria-expanded", folded ? "false" : "true");
       }
+      syncSectionPreview(section);
     });
     root.ocsHighlighter.applyNest(overlay.querySelector(".ocs-overlay-body"));
   }
@@ -193,6 +200,7 @@
       toggle.addEventListener("click", function () {
         wrap.classList.toggle("ocs-collapsed");
         paint();
+        syncSectionPreview(wrap);
         root.ocsHighlighter.applyNest(host);
       });
       paint();
@@ -223,6 +231,7 @@
         body.className = "ocs-section-body";
         body.textContent = section.body;
         wrap.appendChild(body);
+        syncSectionPreview(wrap);
       }
       host.appendChild(wrap);
     });
