@@ -101,6 +101,7 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
 - Overlay polish: type filters, search, and fold-all. Overlay UX stays the ratified centered modal.
 
 ### Future / Beyond (v1.x+)
+- Android browser scaffold (`apps/android/`): WebView shell, Chrome Display scripts as the core renderer, generic adapter for unmatched hosts (ADR 0012).
 - Safari Web Extensions (macOS / iOS), with a `storage.session` → `storage.local` fallback if needed.
 - User-authored custom site rules (`hostPattern` + selectors), stored locally, injected with on-demand optional host permissions.
 - Optional Chrome Built-in AI (Summarizer / Prompt API) behind feature detection. Core display stays zero-network.
@@ -115,8 +116,9 @@ The research report placed overlay, theme presets, and per-site CSS here. Those 
   - `specification/` — living protocol and schema notes (1.1.0-draft)
   - `extensions/chrome/` — Manifest V3 extension (v1.1.0)
   - `apps/preview/` — testing / QA app
+  - `apps/android/` — Android WebView browser with OCS Display as the core
   - `integrations/` — VS Code parser share and later adapters
-  - `docs/adr/` — decision records 0001–0011
+  - `docs/adr/` — decision records 0001–0012
 - **manifest.json** (Manifest V3) under `extensions/chrome/`
 - **Content scripts** — shared parser, export helpers, site adapters, highlighter + collapse + outline + overlay
 - **Popup** — settings, theme, overlay opt-in, per-site CSS

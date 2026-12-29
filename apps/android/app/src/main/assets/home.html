@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OCS Display</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        padding: 20px 16px 32px;
+        font-family: system-ui, sans-serif;
+        background: #0e1116;
+        color: #e6edf3;
+      }
+      h1 { font-size: 22px; margin: 0 0 6px; }
+      .lede { color: #8b949e; margin: 0 0 18px; }
+      .shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+      .shortcuts a {
+        color: #e6edf3;
+        text-decoration: none;
+        border: 1px solid #30363d;
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: #161b22;
+      }
+      label { display: block; color: #8b949e; margin-bottom: 6px; }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+        box-sizing: border-box;
+        background: #161b22;
+        color: #e6edf3;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        padding: 10px;
+        font: 14px/1.4 ui-monospace, monospace;
+      }
+      button {
+        margin-top: 8px;
+        background: #e3b341;
+        color: #0e1116;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-weight: 600;
+      }
+      [data-ocs-root] {
+        margin-top: 20px;
+        padding: 12px;
+        border: 1px solid #30363d;
+        border-radius: 10px;
+        background: #161b22;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>OCS Display</h1>
+    <p class="lede">This browser renders Space-format pages with OCS Display as the core reader.</p>
+    <div class="shortcuts">
+      <a href="https://grok.com">Grok</a>
+      <a href="https://chatgpt.com">ChatGPT</a>
+      <a href="https://claude.ai">Claude</a>
+      <a href="https://gemini.google.com">Gemini</a>
+    </div>
+    <label for="paste">Paste Space-format text</label>
+    <textarea id="paste" spellcheck="false">⫻display/android:browser
+OCS Display is the core of this browser.
+⫻plan/read
+Open a chat, or paste a structured reply here.
+⫻data/obj:privacy
+Chat text stays on this device.</textarea>
+    <button type="button" id="render">Read with Display</button>
+    <div data-ocs-root id="reader">⫻display/android:browser
+OCS Display is the core of this browser.
+⫻plan/read
+Open a chat, or paste a structured reply here.
+⫻data/obj:privacy
+Chat text stays on this device.</div>
+    <script>
+      document.getElementById("render").addEventListener("click", function () {
+        document.getElementById("reader").textContent = document.getElementById("paste").value;
+      });
+    </script>
+  </body>
+</html>
