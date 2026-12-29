@@ -154,10 +154,17 @@
     );
   }
 
+  function messageText(el) {
+    if (globalThis.ocsAdapters && globalThis.ocsAdapters.readMessageText) {
+      return globalThis.ocsAdapters.readMessageText(el);
+    }
+    return (el && el.textContent) || "";
+  }
+
   function originalText(el) {
     var saved = originals.get(el);
     if (saved && saved.text) return saved.text;
-    return el.textContent || "";
+    return messageText(el);
   }
 
   function parsedFor(el) {
@@ -435,7 +442,7 @@
     var ours = hasOurMarkup(el);
     if (ours && saved && saved.gen === settingsGen && el.dataset.ocsStamp === el.textContent) return;
     if (ours) globalThis.ocsHighlighter.unwrapRoot(el);
-    originals.set(el, { html: el.innerHTML, text: el.textContent, gen: settingsGen });
+    originals.set(el, { html: el.innerHTML, text: messageText(el), gen: settingsGen });
     globalThis.ocsHighlighter.highlightHeaders(el, settings.normalizeLegacy);
     globalThis.ocsHighlighter.sectionize(el, settings.collapseByDefault, { msgIndex: msgIndex });
     var directives = globalThis.ocsParser.readDisplayDirectives

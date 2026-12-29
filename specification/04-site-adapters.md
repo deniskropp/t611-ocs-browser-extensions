@@ -27,6 +27,7 @@ type SiteAdapter = {
 - **A-5** Keep only elements whose `textContent` contains `⫻`. When `normalizeLegacy` is on, also keep elements whose text has `×` or `⨻` at the start of a line followed by an ASCII letter (P-5).
 - **A-6** Exclude elements inside the outline UI, inside `textarea, input, select, form`, or inside a `contenteditable` ancestor other than the element itself (the composer).
 - **A-7** **Innermost wins:** drop any candidate that contains another candidate. This keeps a turn wrapper and its markdown body from both being rendered.
+- **A-8** Parse, copy, and overlay text come from `readMessageText`, not raw `textContent`. The reader prefers `[data-response-markdown]` when present, drops host chrome (`[data-no-copy]`, `.sr-only`, thinking timers, action rows), and restores a newline at block boundaries so a `⫻` header still starts a line. If the visible markdown body is empty, a hidden pre-wrap source inside that body is used.
 
 ## 4. Shipped table (v1.0.0)
 

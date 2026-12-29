@@ -167,11 +167,126 @@
     });
   }
 
+  var BLOCK_TAGS = {
+    ADDRESS: 1, ARTICLE: 1, ASIDE: 1, BLOCKQUOTE: 1, DD: 1, DETAILS: 1, DIALOG: 1,
+    DIV: 1, DL: 1, DT: 1, FIELDSET: 1, FIGCAPTION: 1, FIGURE: 1, FOOTER: 1, FORM: 1,
+    H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, HEADER: 1, HGROUP: 1, HR: 1, LI: 1,
+    MAIN: 1, NAV: 1, OL: 1, P: 1, PRE: 1, SECTION: 1, TABLE: 1, TR: 1, UL: 1
+  };
+  var SKIP_SELECTOR = [
+    "[data-no-copy]",
+    ".sr-only",
+    ".thinking-container",
+    "[data-pdf-exclude]",
+    ".ocs-message-tools",
+    ".ocs-copy-btn",
+    ".ocs-collapse-btn",
+    "#ocs-outline-panel",
+    "#ocs-outline-reopen",
+    "#ocs-overlay",
+    "#ocs-toast",
+    "script",
+    "style",
+    "noscript"
+  ].join(",");
+
+  function contentRoot(el) {
+    if (!el || !el.querySelector) return el;
+    return el.querySelector("[data-response-markdown]") || el;
+  }
+
+  function isSkipped(node) {
+    if (!node || node.nodeType !== 1 || !node.matches) return false;
+    try {
+      return node.matches(SKIP_SELECTOR);
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function isInvisible(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.hidden) return true;
+    try {
+      var view = node.ownerDocument && node.ownerDocument.defaultView;
+      var style = view && view.getComputedStyle ? view.getComputedStyle(node) : null;
+      if (!style) return false;
+      return style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function endsWithNewline(parts) {
+    if (!parts.length) return true;
+    var last = parts[parts.length - 1];
+    return !last || last.charAt(last.length - 1) === "\n";
+  }
+
+  function insidePre(node) {
+    var parent = node && node.parentElement;
+    while (parent) {
+      if (parent.nodeName === "PRE") return true;
+      parent = parent.parentElement;
+    }
+    return false;
+  }
+
+  function serializeNode(node, skipHidden, parts) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var value = node.textContent || "";
+      if (!insidePre(node) && /^\s*$/.test(value)) return;
+      parts.push(value);
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    if (isSkipped(node)) return;
+    if (skipHidden && isInvisible(node)) return;
+    if (node.nodeName === "BR") {
+      parts.push("\n");
+      return;
+    }
+    var block = !!BLOCK_TAGS[node.nodeName];
+    if (block && !endsWithNewline(parts)) parts.push("\n");
+    Array.prototype.forEach.call(node.childNodes, function (child) {
+      serializeNode(child, skipHidden, parts);
+    });
+    if (block && !endsWithNewline(parts)) parts.push("\n");
+  }
+
+  function normalizeExtracted(text) {
+    return String(text || "").replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/^\n+/g, "").replace(/\n+$/g, "");
+  }
+
+  function serializeRoot(rootEl, skipHidden) {
+    var parts = [];
+    serializeNode(rootEl, skipHidden, parts);
+    return normalizeExtracted(parts.join(""));
+  }
+
+  /**
+   * Message body for parse, copy, and the overlay.
+   * Host `textContent` glues Grok's speaker label onto the reply and drops
+   * block line breaks, so headers no longer start a line.
+   */
+  function readMessageText(el) {
+    if (!el) return "";
+    var rootEl = contentRoot(el);
+    var marker = (root.ocsParser && root.ocsParser.MARKER) || "\u2AFB";
+    var visible = serializeRoot(rootEl, true);
+    var full = serializeRoot(rootEl, false);
+    if (visible.indexOf(marker) !== -1) return visible;
+    if (full.indexOf(marker) !== -1) return full;
+    return visible.trim() ? visible : full;
+  }
+
   root.ocsAdapters = {
     ADAPTERS: ADAPTERS,
     siteIdFromHost: siteIdFromHost,
     adapterById: adapterById,
     findMessageRoots: findMessageRoots,
+    readMessageText: readMessageText,
     isEditableElement: isEditableElement,
     closestEditable: closestEditable
   };

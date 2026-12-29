@@ -41,6 +41,78 @@ test("C2 Grok fixture highlights Space-format headers", async ({ page }) => {
   await expect(page.locator(".ocs-section-header").first()).toBeVisible();
 });
 
+test("C2 Grok message text keeps header line starts and drops the speaker label", async ({ page }) => {
+  await renderHost(page, "grok.html");
+  const extracted = await page.evaluate(() => {
+    const root = document.querySelector('[data-testid="assistant-message"]');
+    const glued = root.textContent || "";
+    const text = globalThis.ocsAdapters.readMessageText(root);
+    const parsed = globalThis.ocsParser.parseOcsMessage(text);
+    return {
+      gluedHasSpeaker: glued.indexOf("Grok") !== -1,
+      gluedHeaderAtLineStart: /(^|\n)\u2AFBcmd/.test(glued),
+      text: text,
+      types: parsed.sections.map((section) => section.type),
+    };
+  });
+  expect(extracted.gluedHasSpeaker).toBe(true);
+  expect(extracted.gluedHeaderAtLineStart).toBe(false);
+  expect(extracted.text).not.toMatch(/(^|\n)Grok(\n|$)/);
+  expect(extracted.text).toMatch(/^Grok fixture\./);
+  expect(extracted.text).toMatch(/(^|\n)\u2AFBcmd\/exec:Aurora\n/);
+  expect(extracted.types).toEqual(["cmd", "data"]);
+});
+
+test("C2 compact Grok markup still parses after textContent glue", async ({ page }) => {
+  await page.setContent(`<!DOCTYPE html><html><body><div data-testid="assistant-message" role="article"><h2 data-no-copy="true">Grok</h2><div data-response-markdown="true"><p>OCS Node | Intelligence Explosion</p><p>Not a claim about current systems.</p><p>⫻data</p><p>Core Idea</p></div></div></body></html>`);
+  await page.addScriptTag({ path: path.join(chrome, "parser.js") });
+  await page.addScriptTag({ path: path.join(chrome, "adapters.js") });
+  const extracted = await page.evaluate(() => {
+    const root = document.querySelector('[data-testid="assistant-message"]');
+    const glued = root.textContent || "";
+    const text = globalThis.ocsAdapters.readMessageText(root);
+    const parsed = globalThis.ocsParser.parseOcsMessage(text);
+    return {
+      glued: glued,
+      gluedParses: globalThis.ocsParser.parseOcsMessage(glued).sections.length,
+      text: text,
+      types: parsed.sections.map((section) => section.type),
+      preamble: parsed.preamble,
+    };
+  });
+  expect(extracted.glued).toContain("Grok");
+  expect(extracted.gluedParses).toBe(0);
+  expect(extracted.text.startsWith("Grok")).toBe(false);
+  expect(extracted.preamble).toContain("OCS Node | Intelligence Explosion");
+  expect(extracted.types).toEqual(["data"]);
+});
+
+test("C2 Grok hidden markdown source still yields line-start headers", async ({ page }) => {
+  await page.setContent(`<!DOCTYPE html><html><body>
+<div data-testid="assistant-message" role="article">
+  <h2 data-no-copy="true">Grok</h2>
+  <div data-response-markdown="true">
+    <div style="visibility:hidden;white-space:pre-wrap">⫻context
+OCS Node | Intelligence Explosion
+Not a claim about current systems.
+⫻data
+Core Idea</div>
+  </div>
+</div>
+</body></html>`);
+  await page.addScriptTag({ path: path.join(chrome, "parser.js") });
+  await page.addScriptTag({ path: path.join(chrome, "adapters.js") });
+  const extracted = await page.evaluate(() => {
+    const root = document.querySelector('[data-testid="assistant-message"]');
+    const text = globalThis.ocsAdapters.readMessageText(root);
+    const parsed = globalThis.ocsParser.parseOcsMessage(text);
+    return { text: text, types: parsed.sections.map((section) => section.type) };
+  });
+  expect(extracted.text.startsWith("Grok")).toBe(false);
+  expect(extracted.text).toMatch(/(^|\n)\u2AFBcontext\n/);
+  expect(extracted.types).toEqual(["context", "data"]);
+});
+
 test("C2 ChatGPT fixture highlights Space-format headers", async ({ page }) => {
   await renderHost(page, "chatgpt.html");
   const result = await page.evaluate(() => {
@@ -96,7 +168,7 @@ Visible body.</div>
     const adapter = globalThis.ocsAdapters.adapterById("grok");
     const hits = globalThis.ocsAdapters.findMessageRoots(document, adapter);
     const root = hits[0].el;
-    const original = root.textContent;
+    const original = globalThis.ocsAdapters.readMessageText(root);
     globalThis.ocsHighlighter.highlightHeaders(root, false);
     globalThis.ocsHighlighter.sectionize(root, false, { msgIndex: 0 });
     const parsed = globalThis.ocsParser.parseOcsMessage(original);

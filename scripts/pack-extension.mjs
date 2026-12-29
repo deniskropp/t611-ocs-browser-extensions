@@ -61,6 +61,7 @@ function assertTree(manifest) {
     "src/content/overlay.js",
     "src/content/content.js",
     "src/content/styles.css",
+    "fonts/sigil.ttf",
     "src/popup/popup.html",
     "src/popup/popup.css",
     "src/popup/popup.js",
