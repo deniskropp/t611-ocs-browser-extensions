@@ -6,13 +6,19 @@
   </head>
   <body>
     <main>
-      <div data-testid="user-message">Show a Space-format reply.</div>
+      <div data-testid="user-message" role="article">
+        <h2 data-no-copy="true">You</h2>
+        <p>Show a Space-format reply.</p>
+      </div>
       <div data-testid="assistant-message" role="article">
-        <div class="response-content">Grok fixture. Primary selector is data-testid=assistant-message.
-⫻cmd/exec:Aurora
-Run the plan.
-⫻data/obj:note
-Keep chat text on the page.</div>
+        <h2 data-no-copy="true">Grok</h2>
+        <div data-response-markdown="true">
+          <p>Grok fixture. Primary selector is data-testid=assistant-message.</p>
+          <p>⫻cmd/exec:Aurora</p>
+          <p>Run the plan.</p>
+          <p>⫻data/obj:note</p>
+          <p>Keep chat text on the page.</p>
+        </div>
       </div>
     </main>
   </body>
